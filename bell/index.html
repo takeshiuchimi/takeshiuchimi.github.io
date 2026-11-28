@@ -18,14 +18,14 @@ main{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:conta
 .format-toggle{display:block;width:100%;min-height:34px;margin-top:7px;padding:7px 8px;font-size:12px}.format-toggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.code-top{gap:6px}.code-top span{font-size:12px}
 
 .format-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.format-toggle{font-size:11px;white-space:normal}.code-panel.news-mode .code-digits{width:100%!important;min-height:150px;height:180px;font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;touch-action:pan-y pinch-zoom}.news-mode .format-actions{margin-top:4px}
-</style></head><body>
+.manual-update{border-bottom:1px solid var(--line);padding:2px 0 12px;margin-bottom:12px}.manual-update-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.manual-update-row small{color:var(--muted);font-size:12px}.manual-update-row .btn{flex:none;padding:8px 14px;min-height:40px}.manual-update .help:empty{display:none}</style></head><body>
 <header class="top"><a aria-label="ニャーズゲームセンター" class="cat" href="https://takeshiuchimi.github.io/nya/index.html"><svg aria-hidden="true" viewBox="0 0 100 120"><ellipse cx="50" cy="88" fill="currentColor" rx="30" ry="26"></ellipse><path d="M22 92Q10 100 16 112Q24 116 28 104Z M20 22 34 46 14 46Z M80 22 86 46 66 46Z" fill="currentColor"></path><circle cx="50" cy="52" fill="currentColor" r="30"></circle><circle cx="39" cy="50" fill="#3b2b1b" r="3.4"></circle><circle cx="61" cy="50" fill="#3b2b1b" r="3.4"></circle><path d="M45 60Q50 64 55 60" fill="none" stroke="#6b5138" stroke-linecap="round" stroke-width="2.2"></path><path d="M32 78H68" stroke="#7d6240" stroke-width="4"></path><circle cx="50" cy="85" fill="#d8ae62" r="6" stroke="#654b2c" stroke-width="2"></circle></svg></a><div class="brand"><small>TakeshiUchimiProject</small><strong>NyaBell</strong></div><div class="tools"><button aria-haspopup="dialog" aria-label="使い方" class="icon" id="help-open" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v7M12 6v2"></path></svg></button><button aria-label="ライトモードに切替" class="icon" id="theme" type="button">☀</button><button aria-label="共有" class="icon" id="share" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M8 10l8-5M8 14l8 5"></path><circle cx="5" cy="12" r="3"></circle><circle cx="19" cy="4" r="3"></circle><circle cx="19" cy="20" r="3"></circle></svg></button></div></header>
 <main><div class="update-banner" hidden="" id="update-banner"><span>新しいバージョンがあります</span><button class="btn secondary" id="update" type="button">更新する</button></div><nav aria-label="モード" class="tabs" role="tablist"><button aria-controls="compose" aria-selected="true" data-panel="compose" id="tab-compose" role="tab">コードを作る</button><button aria-controls="read" aria-selected="false" data-panel="read" id="tab-read" role="tab" tabindex="-1">コードを読む</button></nav>
 <section aria-labelledby="tab-compose" id="compose" role="tabpanel"><div class="pager" id="compose-pager"><div class="pager-head"><strong>NyaBell</strong><div class="pager-tools"><button aria-label="コードをコピー" class="pager-action" disabled="" id="copy-code" title="コードをコピー" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V3H3v13h5"></path></svg></button><button aria-label="入力をすべて消す" class="pager-action clear-action" id="clear-compose" title="入力をすべて消す" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M8 5h12v14H8L2 12Z"></path><path d="m11 9 6 6m0-6-6 6"></path></svg></button><button aria-label="ベル画面を画像保存" class="pager-action camera" data-html2canvas-ignore="true" id="capture-compose" title="ベル画面を画像保存" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"></path><circle cx="12" cy="13" r="4"></circle></svg></button></div></div><div class="lcd" id="compose-lcd"><div class="lcd-meta"><span>SEND</span><time id="compose-time"></time><span id="count">00 / 24</span></div><div aria-hidden="true" class="lcd-cells" id="compose-cells"></div><output aria-label="入力中のメッセージ" class="lcd-textonly" id="compose-readable"></output></div></div><div aria-label="送信の操作" class="scroll-panel" tabindex="0">
 <div aria-label="入力方法" class="input-modes" role="group"><button aria-pressed="false" id="mode-bell" type="button">ベル打ち</button><button aria-pressed="true" id="mode-text" type="button">文字入力</button></div><div id="text-input"><label class="fieldlabel" for="message">メッセージ</label><textarea id="message" placeholder="ガンバツテ♥" rows="2" spellcheck="false"></textarea><p class="help">ひらがな・半角カナも変換。小さいカナは大きい文字になります。</p></div><div class="compose-helpers" id="compose-helpers"><div aria-label="入力補助" class="helper-switch" role="group"><button aria-controls="preset-panel" aria-expanded="false" class="" id="phrases-open" type="button">定型文</button><button aria-controls="preset-panel" aria-expanded="false" class="" id="faces-open" type="button">顔文字</button><button aria-controls="preset-panel" aria-expanded="false" class="" id="symbols-toggle" type="button">記号</button></div><section aria-label="入力候補" class="helper-panel" hidden="" id="preset-panel"><h2 id="preset-title">定型文</h2><p class="notice" id="preset-error" role="status"></p><div class="preset-list" id="preset-list"></div><div class="symbols" hidden="" id="symbols"></div></section></div><div class="code-panel" id="send-code-panel"><div class="code-top"><span>送るコード</span><span id="digits-count">0 / 48桁</span></div><textarea aria-label="送るコード" aria-live="polite" class="code-digits" cols="24" id="code-output" readonly="" rows="2" spellcheck="false"></textarea><div class="format-actions"><button aria-pressed="false" class="btn secondary format-toggle" disabled="" id="code-format" type="button">ニャー文字変換</button><button aria-pressed="false" class="btn secondary format-toggle" disabled="" id="news-format" type="button">ニュース変換</button></div><textarea aria-label="コピーする数字コード" hidden="" id="copy-fallback" readonly=""></textarea></div><p class="help" id="code-guide">表示中のコードを上のボタンでコピーして送信。</p><div hidden="" id="bell-input"><p aria-live="polite" class="pending" id="pending">行の数字を選んでください</p><div class="keypad" id="keypad"></div></div><p aria-live="polite" class="notice" id="compose-error"></p></div></section>
 <section aria-labelledby="tab-read" hidden="" id="read" role="tabpanel"><div class="pager" id="read-pager"><div class="pager-head"><strong>NyaBell</strong><div class="pager-tools"><button aria-label="貼り付けて読む" class="pager-action" id="paste-read" title="貼り付けて読む" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4"></path><rect height="5" rx="1" width="6" x="9" y="2"></rect><path d="m8 14 3 3 5-6"></path></svg></button><button aria-label="受信コードと表示を消す" class="pager-action clear-action" id="clear-read" title="受信コードと表示を消す" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M8 5h12v14H8L2 12Z"></path><path d="m11 9 6 6m0-6-6 6"></path></svg></button><button aria-label="ベル画面を画像保存" class="pager-action camera" data-html2canvas-ignore="true" id="capture-read" title="ベル画面を画像保存" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"></path><circle cx="12" cy="13" r="4"></circle></svg></button></div></div><div class="lcd" id="read-lcd"><div class="lcd-meta"><span id="read-state">RECEIVE</span><time id="read-time"></time><span id="read-count">00 / 24</span></div><div aria-hidden="true" class="lcd-cells" id="read-cells"></div><output aria-label="復元したメッセージ" class="lcd-textonly" id="read-readable"></output></div></div><div aria-label="受信の操作" class="scroll-panel" tabindex="0"><div class="code-panel" id="receive-code-panel"><div class="code-top"><label class="" for="incoming">受け取ったコード</label><span class="" id="incoming-count">0 / 48桁</span></div><textarea autocapitalize="off" autocomplete="off" autocorrect="off" class="code-digits" cols="24" id="incoming" inputmode="text" placeholder="数字コード・n1:・n2:" rows="2" spellcheck="false"></textarea></div><div class="actions read-actions"><button class="btn" id="decode" type="button">メッセージを読む</button></div><p aria-live="polite" class="notice" id="read-error"></p><div class="actions"><button class="btn secondary" disabled="" id="copy-message" type="button">文章をコピー</button><button class="btn secondary" disabled="" id="use-message" type="button">この文章で作る</button></div><textarea aria-label="コピーする文章" hidden="" id="text-copy-fallback" readonly=""></textarea></div></section>
 <p class="status" id="status" role="status"></p></main>
-<dialog aria-labelledby="help-title" class="dialog" id="help-dialog"><div class="dialog-head"><h2 id="help-title">ニャーベルの使い方</h2><button aria-label="使い方を閉じる" class="icon" id="help-close" type="button">×</button></div><p>１桁目で行、２桁目で文字を選びます。21＝カ、26＝ガ、00＝ポ。濁点・半濁点を含めて１文字２桁です。</p><p>ガッコウはガツコウ、シャシンはシヤシンに変換。24文字＝最大48桁。記号も１文字として数えます。</p><p>数字をコピーして相手に送信し、受け取った相手がこのアプリで読みます。アプリから相手への自動送信や通知は行いません。ベル打ちは暗号化ではありません。</p><p>定型文・顔文字・記号は、ボタンで候補を切り替えます。同じボタンで閉じられます。文字入力ではカーソル位置へ、ベル打ちでは末尾へ追加します。</p><p>「貼り付けて読む」で数字コードを読み取れます。48桁を超える場合は先頭48桁を表示し、入力欄には全文を残します。</p><details class="help-table"><summary>ニャーベル対応表</summary><div class="table-scroll" id="table"></div></details><p>ベル上部のボタンからコピー・貼り付け・クリア・画像保存ができます。このアプリは音を出しません。</p><p>「ニャー文字変換」で短い n1: コードに切り替えられます。最大24文字が接頭辞込み最大28文字になります。再度押すと数字コードに戻ります。入力文は変わりません。</p><p>受信は数字コード・ニャー文字を自動判別。ニャー文字は大文字・小文字・記号をそのままコピーしてください。暗号化ではありません。受信側にもニャー文字対応版が必要です。ニャー文字は超過しても途中で切りません。</p><p>「ニュース変換」は n2: の架空ニュース風コードを作ります。130語の辞書と50の事件パターンを使い、数量は12〜30で変化します。入力文は変わりません。</p><p>締めの挨拶は変換時の端末時刻に合わせます。朝5〜10時、昼11〜15時、夕方16〜18時、夜19〜22時、深夜23〜4時。受信時には作り直しません。</p><p>ニュースの単語を書き換えないでください。数字・n1:・n2:は自動判別します。n2:の全文が必要で、途中で切りません。架空ニュース風の変換であり、暗号化ではありません。</p></dialog><dialog aria-labelledby="share-title" class="dialog share-dialog" id="share-dialog"><div class="dialog-head"><h2 id="share-title">NyaBell<small class="build-number">ビルド 20261128.01</small></h2><button aria-label="共有を閉じる" class="icon" id="share-close" type="button">×</button></div><p class="share-caption">QRを読み取って、同じニャーベルへ。</p><canvas aria-label="NyaBellのURLのQRコード" hidden="" id="share-qr" role="img"></canvas><input aria-label="共有するURL" class="share-url" hidden="" id="share-url" readonly="" type="text"><p id="share-note"></p><div class="actions"><button class="btn" id="copy-url" type="button">URLをコピー</button><button class="btn secondary" id="install" type="button">インストール</button></div><p id="share-status" role="status"></p><p id="install-guide"></p></dialog>
+<dialog aria-labelledby="help-title" class="dialog" id="help-dialog"><div class="dialog-head"><h2 id="help-title">ニャーベルの使い方</h2><button aria-label="使い方を閉じる" class="icon" id="help-close" type="button">×</button></div><section class="manual-update" aria-label="アプリの更新"><div class="manual-update-row"><small>ビルド 20261128.05</small><button class="btn secondary" id="check-update" type="button">更新を確認</button></div><p class="help" id="update-status" role="status" aria-live="polite"></p></section><p>１桁目で行、２桁目で文字を選びます。21＝カ、26＝ガ、00＝ポ。濁点・半濁点を含めて１文字２桁です。</p><p>ガッコウはガツコウ、シャシンはシヤシンに変換。24文字＝最大48桁。記号も１文字として数えます。</p><p>数字をコピーして相手に送信し、受け取った相手がこのアプリで読みます。アプリから相手への自動送信や通知は行いません。ベル打ちは暗号化ではありません。</p><p>定型文・顔文字・記号は、ボタンで候補を切り替えます。同じボタンで閉じられます。文字入力ではカーソル位置へ、ベル打ちでは末尾へ追加します。</p><p>「貼り付けて読む」で数字コードを読み取れます。48桁を超える場合は先頭48桁を表示し、入力欄には全文を残します。</p><details class="help-table"><summary>ニャーベル対応表</summary><div class="table-scroll" id="table"></div></details><p>ベル上部のボタンからコピー・貼り付け・クリア・画像保存ができます。このアプリは音を出しません。</p><p>「ニャー文字変換」で短い n1: コードに切り替えられます。最大24文字が接頭辞込み最大28文字になります。再度押すと数字コードに戻ります。入力文は変わりません。</p><p>受信は数字コード・ニャー文字を自動判別。ニャー文字は大文字・小文字・記号をそのままコピーしてください。暗号化ではありません。受信側にもニャー文字対応版が必要です。ニャー文字は超過しても途中で切りません。</p><p>「ニュース変換」は n2: の架空ニュース風コードを作ります。130語の辞書と50の事件パターンを使い、数量は12〜30で変化します。入力文は変わりません。</p><p>締めの挨拶は変換時の端末時刻に合わせます。朝5〜10時、昼11〜15時、夕方16〜18時、夜19〜22時、深夜23〜4時。受信時には作り直しません。</p><p>ニュースの単語を書き換えないでください。数字・n1:・n2:は自動判別します。n2:の全文が必要で、途中で切りません。架空ニュース風の変換であり、暗号化ではありません。</p></dialog><dialog aria-labelledby="share-title" class="dialog share-dialog" id="share-dialog"><div class="dialog-head"><h2 id="share-title">NyaBell<small class="build-number">ビルド 20261128.05</small></h2><button aria-label="共有を閉じる" class="icon" id="share-close" type="button">×</button></div><p class="share-caption">QRを読み取って、同じニャーベルへ。</p><canvas aria-label="NyaBellのURLのQRコード" hidden="" id="share-qr" role="img"></canvas><input aria-label="共有するURL" class="share-url" hidden="" id="share-url" readonly="" type="text"><p id="share-note"></p><div class="actions"><button class="btn" id="copy-url" type="button">URLをコピー</button><button class="btn secondary" id="install" type="button">インストール</button></div><p id="share-status" role="status"></p><p id="install-guide"></p></dialog>
 <script id="bell-codec">'use strict';
 const BellCodec = (() => {
   const columns = ['1','2','3','4','5','6','7','8','9','0'];
@@ -126,6 +126,9 @@ const NyaNews=(()=>{
  const pluralWords=new Set(['earphones','fries','meatballs','noodles']);
  const vowelWords=new Set(['alpaca','elephant','ibis','owl','urchin','album','iron','oven','umbrella']);
  const carriers=new Set(['bear','cat','dog','fox','monkey','wolf']);
+ const portableObjects=new Set(['album','bag','earphones','fork','hat','jacket','key','notebook','phone','quilt','shirt','ticket','umbrella','wallet','zipper']);
+ const oversizedObjects=new Set(['car','yacht']);
+ const aquatic=new Set(['jellyfish','urchin']);
  const ringing=new Set(['bear','cat','dog','fox','monkey','ibis','quail']);
  const dictionary=rows.flat().map((word,id)=>Object.freeze({word,id,kind:drinks.has(word)?'D':['N','A','P','O','F'][id%5],plural:pluralWords.has(word)}));
  const byWord=new Map(dictionary.map(x=>[x.word.toLowerCase(),x]));
@@ -142,7 +145,7 @@ const NyaNews=(()=>{
  ['D','Someone {order} {q} glasses of {x} instead of one','prompting an urgent refund'],
  ['F','{q} servings of {x} {arrive} at the wrong address','prompting an urgent investigation'],
  ['D','{q} bottles of {x} {be} delivered twice','forcing staff to suspend deliveries'],
- ['O','{x} {appear} in {q} separate deliveries','prompting an urgent investigation'],
+ ['O','{x} {be} listed in {q} separate delivery records','prompting an urgent investigation'],
  ['A','{x} {return} to the same entrance {q} times','forcing staff to close the entrance'],
  ['N','{x} {receive} {q} identical notices in one morning','prompting an urgent correction'],
  ['P','{q} deliveries {reach} {x} at exactly the same time','forcing staff to close the receiving area'],
@@ -150,14 +153,14 @@ const NyaNews=(()=>{
  ['NO','{x} {receive} {q} identical deliveries, each containing {y}','forcing staff to close the receiving area'],
  ['N','{x} {wait} outside for three hours after an appointment was cancelled','delaying the start of a public event'],
  ['A','{x} {block} an entrance for two hours','forcing visitors to use a service entrance'],
- ['O','{x} {beSimple} reported missing for three days','prompting an urgent search'],
+ ['O','{x} {beMissing} for three days','prompting an urgent search'],
  ['P','The entrance to {x} {stay} closed for three hours','forcing visitors to wait outside'],
  ['F','An order of {x} {arrive} three hours late','delaying the opening of a public event'],
  ['D','An order of {x} {arrive} two hours before the scheduled time','forcing staff to reopen the receiving area'],
  ['NA','{x} {wait} for two hours while {y} refused to move','delaying a public event'],
  ['NO','{x} {spend} three hours searching for {y}','delaying the start of a live interview'],
  ['AP','{x} {stay} in a temporary enclosure near {y} all afternoon despite repeated attempts to move it','prompting an emergency inspection'],
- ['OP','{x} {be} left at {y} for a week before anyone noticed','prompting an urgent investigation'],
+ ['OP','{x} {be} left at {y} for a week without anyone noticing','prompting an urgent investigation'],
  ['F','Someone {receive} {q} servings of {x} after ordering just one','prompting an emergency refund'],
  ['D','Someone {receive} {x} after cancelling the order twice','prompting an urgent investigation'],
  ['O','{x} {be} delivered to the wrong address','forcing staff to suspend deliveries'],
@@ -168,29 +171,38 @@ const NyaNews=(()=>{
  ['OO','{x} {be} delivered instead of {y}','prompting an urgent investigation'],
  ['PP','A delivery addressed to {x} {end} up at {y}','prompting an urgent correction'],
  ['NO','{x} {sign} for {y} without placing an order','prompting an urgent investigation'],
- ['O','{x} {disappear} from a locked room','delaying the start of a live broadcast'],
+ ['O','{x} {disappear} from a locked room','prompting an urgent search'],
  ['A','{x} {be} found in a sealed container after an overnight search','prompting an emergency inspection'],
  ['N','{x} {be} found waiting at the wrong entrance after a lengthy search','delaying a public announcement'],
  ['F','An order of {x} {be} found in a cupboard a day after delivery','prompting an urgent investigation'],
  ['D','{q} bottles of {x} {be} found behind an unopened delivery','forcing staff to suspend deliveries'],
  ['P','A missing delivery {be} discovered beneath the entrance steps at {x}','prompting an emergency inspection'],
  ['AO','{x} {run} off with {y}','forcing staff to close the exit'],
- ['NO','{x} {find} {y} inside an empty box','prompting an urgent investigation'],
+ ['NO','{x} {find} {y} inside a box labelled as empty','prompting an urgent investigation'],
  ['ON','{x} {be} returned to {y} after being missing for a year','prompting an urgent investigation'],
  ['OP','{x} {be} discovered inside an unopened delivery at {y}','prompting an emergency inspection'],
  ['A','{x} repeatedly {ring} an entrance bell','forcing staff to suspend a live announcement'],
  ['N','{x} {interrupt} a live announcement by sneezing {q} times','forcing the broadcast off the air'],
- ['O','{x} {fall} down a staircase and {block} an entrance','forcing staff to close the exit'],
- ['P','A surprise evacuation at {x} {end} when a false alarm was confirmed','delaying a public event'],
+ ['O','{x} {fall} down a staircase and {block} an entrance','forcing staff to close the entrance'],
+ ['P','A surprise evacuation at {x} {end} after confirmation of a false alarm','delaying a public event'],
  ['F','A delivery of {x} {interrupt} a live announcement','forcing the broadcast off the air'],
- ['D','{q} glasses of {x} {tip} over during a public announcement','forcing staff to close the receiving area'],
+ ['D','{q} glasses of {x} {tip} over during a public announcement','forcing staff to clear the area'],
  ['NA','{x} {be} followed home by {y}','prompting an urgent appeal for assistance'],
  ['AN','{x} {interrupt} an interview with {y}','forcing the broadcast off the air'],
  ['NP','{x} accidentally {lock} everyone outside {y}','delaying the start of a public event'],
- ['OA','{x} {be} carried away by {y}','forcing staff to suspend a live announcement']
+ ['OA','{x} {be} carried away by {y}','prompting an urgent search']
  ];
+ const effectVariants={
+ 'delaying the start of a public event':['delaying the start of a public event','disrupting preparations for a public event','forcing organizers to postpone the event'],
+ 'delaying a public event':['delaying a public event','holding up a public event','forcing organizers to revise the event schedule'],
+ 'prompting an emergency inspection':['prompting an emergency inspection','leading to an immediate safety check','triggering an urgent inspection'],
+ 'prompting an urgent investigation':['prompting an urgent investigation','triggering an urgent inquiry','leaving staff seeking an explanation'],
+ 'forcing the broadcast off the air':['forcing the broadcast off the air','bringing the broadcast to an abrupt halt','forcing an interruption to the broadcast'],
+ 'forcing staff to suspend deliveries':['forcing staff to suspend deliveries','bringing deliveries to a temporary halt','leaving further deliveries on hold']
+ };
  const verbs={order:['ordered','ordering'],arrive:['arrived','arriving'],appear:['appeared','appearing'],return:['returned','returning'],receive:['received','receiving'],reach:['reached','reaching'],wait:['waited','waiting'],block:['blocked','blocking'],stay:['stayed','staying'],spend:['spent','spending'],end:['ended','ending'],sign:['signed','signing'],disappear:['disappeared','disappearing'],run:['ran','running'],find:['found','finding'],ring:['rang','ringing'],interrupt:['interrupted','interrupting'],fall:['fell','falling'],tip:['tipped','tipping'],lock:['locked','locking']};
- const leads={past:['Yesterday,','Last week,','Earlier this week,'],now:['Right now,','At present,','Meanwhile,'],future:['Tomorrow,','Next week,','Later this week,']};
+ const leads={past:['Yesterday,','Last week,','Earlier this week,'],now:['In the latest news,','In recent developments,','Meanwhile,'],future:['In a developing story,','In a follow-up report,','In the latest report,']};
+ const futureUpdates=['A further update is expected tomorrow.','Further details will follow next week.','Officials will provide an update later this week.'];
  const bridges=['In other news,','Meanwhile,','Elsewhere,','Turning to another story,'];
  const greetings={
  morning:{start:'Good morning.',ends:['Have a wonderful day ahead.','Enjoy a lovely day.','Have a bright and peaceful day.']},
@@ -201,7 +213,7 @@ const NyaNews=(()=>{
  };
  function timeOfDay(date){const h=date.getHours();return h>=5&&h<11?'morning':h>=11&&h<16?'afternoon':h>=16&&h<19?'evening':h>=19&&h<23?'night':'late';}
  const lex=s=>(s.replace(/’/g,"'").match(/[A-Za-z]+(?:'[A-Za-z]+)*/g)||[]).map(w=>w.toLowerCase());
- const reservedText=[...raw.flatMap(r=>[r[1].replace(/\{[^}]+\}/g,''),r[2]]),...Object.values(verbs).flat(),...Object.keys(verbs),...numbers,...Object.values(leads).flat(),...bridges,...Object.values(greetings).flatMap(g=>[g.start,...g.ends]),"This is Jetstream News, bringing you stories from everyday life. That's all from Jetstream News. Thank you for joining us.", 'a an the and of is are was were being will be in a display tank it them','reported missing Finally refusing not'];
+ const reservedText=[...raw.flatMap(r=>[r[1].replace(/\{[^}]+\}/g,''),r[2]]),...Object.values(verbs).flat(),...Object.keys(verbs),...Object.values(effectVariants).flat(),...numbers,...futureUpdates,...Object.values(leads).flat(),...bridges,...Object.values(greetings).flatMap(g=>[g.start,...g.ends]),"This is Jetstream News, bringing you stories from everyday life. That's all from Jetstream News. Thank you for joining us.", 'a an the and of is are was were being will be in a display tank it them','reported missing Finally refusing not before anyone noticed Tomorrow Next week Later this week had been cancelled in when confirmed has have Right now At present been fallen rung still refuse refuses several hours venue labelled as empty accidentally repeatedly Photographs of'];
  const allowed=new Set(reservedText.flatMap(lex));
  for(const word of allowed)if(byWord.has(word))throw Error('n2 reserved word collision: '+word);
  function codeIndices(code){const result=BellCodec.decode(code);if(!result.code)return [];if(typeof BigInt!=='function')throw Error('このブラウザはニュース変換に対応していません。');const zero=BigInt(0),one=BigInt(1),b=BigInt(99),r=BigInt(130);let n=zero;for(let i=0;i<result.code.length;i+=2)n=n*b+BigInt(result.code.slice(i,i+2))+one;const out=[];while(n>zero){out.unshift(Number(n%r));n/=r;}return out;}
@@ -217,31 +229,75 @@ const NyaNews=(()=>{
   const ids=readWords(wire);if(typeof BigInt!=='function')throw Error('このブラウザはニュース変換に対応していません。');
   const zero=BigInt(0),one=BigInt(1),r=BigInt(130),b=BigInt(99);let n=zero;for(const id of ids)n=n*r+BigInt(id);const pairs=[];while(n>zero){if(pairs.length===24)throw Error('復元結果が24文字を超えています。');n-=one;pairs.unshift(String(Number(n%b)).padStart(2,'0'));n/=b;}return BellCodec.decode(pairs.join(''));
  }
- function groupEntries(ids){const groups=[];for(const id of ids){const t=dictionary[id],last=groups.at(-1);if(last&&last[0].kind===t.kind&&last.length<4)last.push(t);else groups.push([t]);}return groups;}
- function eligible(t,gs){if(t.id===37)return gs[0].every(e=>carriers.has(e.word));if(t.id===50)return gs[1].every(e=>carriers.has(e.word));if(t.id===41)return gs[0].every(e=>ringing.has(e.word));if(t.id===12)return gs[0].every(e=>!['jellyfish','urchin','newt','quail','ibis'].includes(e.word));return true;}
+ function groupEntries(ids){const groups=[];for(const id of ids){const t=dictionary[id],last=groups.at(-1);if(last&&last[0].kind===t.kind&&t.kind!=='P'&&!last.some(e=>e.id===t.id)&&last.length<4)last.push(t);else groups.push([t]);}return groups;}
+ function eligible(t,gs){
+  if([26,28,29].includes(t.id)&&gs[0].some(a=>gs[1].some(b=>a.id===b.id)))return false;
+  if(t.id===6&&gs[0].some(e=>aquatic.has(e.word)))return false;
+  if(t.id===37)return gs[0].every(e=>carriers.has(e.word))&&gs[1].every(e=>portableObjects.has(e.word));
+  if(t.id===50)return gs[1].every(e=>carriers.has(e.word))&&gs[0].every(e=>portableObjects.has(e.word));
+  if(t.id===41)return gs[0].every(e=>ringing.has(e.word));
+  if([17,47].includes(t.id))return gs[1].every(e=>!aquatic.has(e.word));
+  if([38,40,43].includes(t.id)&&gs[t.id===38?1:0].some(e=>oversizedObjects.has(e.word)))return false;
+  if(t.id===48)return gs[0].every(e=>!aquatic.has(e.word));
+  if(t.id===12)return gs[0].every(e=>!['jellyfish','urchin','newt','quail','ibis'].includes(e.word));
+  return true;
+ }
  const patterns=raw.map((r,i)=>Object.freeze({id:i+1,sig:r[0],body:r[1],effect:r[2]}));
- function plan(groups,rng){let last=-1;const items=[];for(let i=0;i<groups.length;){let options=patterns.filter(t=>t.sig.length<=groups.length-i&&[...t.sig].every((k,j)=>groups[i+j][0].kind===k)&&eligible(t,groups.slice(i,i+t.sig.length)));const max=Math.max(...options.map(t=>t.sig.length));options=options.filter(t=>t.sig.length===max);const fresh=options.filter(t=>t.id!==last);const template=pick(fresh.length?fresh:options,rng);items.push({template,groups:groups.slice(i,i+template.sig.length)});last=template.id;i+=template.sig.length;}return items;}
- function render(item,tense,q){
+ function plan(groups,rng){
+  const uses=new Map(),items=[];let last=-1;
+  for(let i=0;i<groups.length;){
+   let options=patterns.filter(t=>t.sig.length<=groups.length-i&&[...t.sig].every((k,j)=>groups[i+j][0].kind===k)&&eligible(t,groups.slice(i,i+t.sig.length)));
+   const max=Math.max(...options.map(t=>t.sig.length));options=options.filter(t=>t.sig.length===max);
+   const fresh=options.filter(t=>t.id!==last);if(fresh.length)options=fresh;
+   const min=Math.min(...options.map(t=>uses.get(t.id)||0));options=options.filter(t=>(uses.get(t.id)||0)===min);
+   const template=pick(options,rng);items.push({template,groups:groups.slice(i,i+template.sig.length)});
+   uses.set(template.id,(uses.get(template.id)||0)+1);last=template.id;i+=template.sig.length;
+  }
+  return items;
+ }
+ // Aspect belongs to the event, rather than to a randomly chosen bulletin tense.
+ const ongoing=new Set([11,12,14,17,19,20,41,45,47,48,50]);
+ const participle=name=>({run:'run',fall:'fallen',ring:'rung'}[name]||verbs[name][0]);
+ function render(item,tense,q,effect){
+  if(tense==='future')tense='past';
   const gs=item.groups,t=item.template;let pl=plural(gs[0]);
-  // Subject agreement follows the actual template subject, not always its data slot.
-  if([1,2,9,11,14,15,16,21,22,24,27,29,34,36,44,45].includes(t.id))pl=false;
+  if([1,2,9,14,15,16,21,22,24,27,29,34,36,44,45].includes(t.id))pl=false;
   if([3,4,8,35,46].includes(t.id))pl=true;
-  const aux=pl?'are':'is',past=pl?'were':'was';
-  const verb=name=>name==='be'?(tense==='past'?past:tense==='now'?aux+' being':'will be'):name==='beSimple'?(tense==='past'?past:tense==='now'?aux:'will be'):tense==='past'?verbs[name][0]:tense==='now'?aux+' '+verbs[name][1]:'will '+name;
+  const aux=pl?'are':'is',past=pl?'were':'was',perfect=pl?'have':'has';
+  const verb=name=>{
+   if(name==='beMissing')return (tense==='past'?'had':perfect)+' been missing';
+   if(tense==='past')return name==='be'||name==='beSimple'?past:verbs[name][0];
+   if(name==='be'||name==='beSimple')return ongoing.has(t.id)?(t.id===20?perfect+' been':aux+' being'):perfect+' been';
+   if(!ongoing.has(t.id))return perfect+' '+participle(name);
+   if([11,12,17].includes(t.id))return perfect+' been '+verbs[name][1];
+   if([14,19].includes(t.id))return perfect+' '+participle(name);
+   return aux+' '+verbs[name][1];
+  };
   const slots={q,x:phrase(gs[0],['F','D'].includes(gs[0][0].kind)),y:gs[1]?phrase(gs[1],['F','D'].includes(gs[1][0].kind)):''};
   let body=t.body.replace(/\{([^}]+)\}/g,(_,key)=>key in slots?slots[key]:verb(key));
-  // The enclosure for aquatic animals stays meaningful without altering the token.
-  if(t.id===19&&gs[0].some(e=>['jellyfish','urchin'].includes(e.word)))body=body.replace('in a temporary enclosure','in a display tank');
+  if(t.id===19){
+   body=body.replace('all afternoon','for several hours');
+   if(gs[0].every(e=>['jellyfish','urchin'].includes(e.word)))body=body.replace('in a temporary enclosure','in a display tank');
+  }
+  for(const g of gs.filter(g=>g[0].kind==='P')){const place=g[0];if(!genericPlaces.has(place.word)&&place.word!=='Xebio')body=body.replace('at '+place.word,'in '+place.word);}
+  for(const g of gs.filter(g=>g[0].kind==='P')){
+   const place=g[0];if(genericPlaces.has(place.word)||place.word==='Xebio')continue;
+   if([14,49].includes(t.id))body=body.replace((t.id===14?'entrance to ':'outside ')+place.word,(t.id===14?'entrance to ':'outside ')+'a venue in '+place.word);
+   if([19,36,40].includes(t.id))body=body.replace((t.id===19?'near ':'in ')+place.word,(t.id===19?'near ':'at ')+'a venue in '+place.word);
+  }
+  // English adverbs sit between the auxiliary and participle in perfect/progressive clauses.
+  if(tense==='now')body=body.replace(/accidentally (has|have) locked/,'$1 accidentally locked').replace(/repeatedly (is|are) ringing/,'$1 repeatedly ringing');
+  if(t.id===11&&tense==='past')body=body.replace('appointment was cancelled','appointment had been cancelled');
   if(plural(gs[0]))body=body.replace('move it','move them');
-  if(t.id===17&&tense!=='past')body=body.replace('refused to move',tense==='now'?(plural(gs[1])?'are':'is')+' refusing to move':'will not move');
-  return body.charAt(0).toUpperCase()+body.slice(1)+', '+t.effect+'.';
+  if(t.id===17&&tense==='now')body=body.replace('refused to move',plural(gs[1])?'still refuse to move':'still refuses to move');
+  return body.charAt(0).toUpperCase()+body.slice(1)+', '+(effect||t.effect)+'.';
  }
  function encode(code,{now=new Date(),rng=Math.random}={}){
   const ids=codeIndices(code);if(!ids.length)return {wire:'',items:0,words:0,period:timeOfDay(now),quantities:[]};
   const items=plan(groupEntries(ids),rng),timeline=pick(['past','now','future','flow'],rng),pool=[],quantities=[];
   const quantity=()=>{if(!pool.length){for(let i=0;i<numbers.length;i++)pool.push(i);for(let i=pool.length-1;i>0;i--){const j=Math.min(i,Math.floor(Math.max(0,rng())*(i+1)));[pool[i],pool[j]]=[pool[j],pool[i]];}if(quantities.length&&pool.at(-1)+12===quantities.at(-1))[pool[0],pool[pool.length-1]]=[pool.at(-1),pool[0]];}
    const value=pool.pop();quantities.push(value+12);return numbers[value];};
-  let lastTense='',lastLead='';const sentences=items.map((item,i)=>{const tense=timeline==='flow'?['past','now','future'][Math.min(2,Math.floor(i*3/items.length))]:timeline;let lead;if(tense!==lastTense)lead=pick(leads[tense],rng);else if(i===items.length-1&&i>0)lead='Finally,';else lead=pick(bridges.filter(x=>x!==lastLead),rng);lastLead=lead;lastTense=tense;const body=render(item,tense,item.template.body.includes('{q}')?quantity():'twelve');return lead+' '+body.charAt(0).toLowerCase()+body.slice(1);});
+  let lastTense='',lastLead='',lastEffect='';const sentences=items.map((item,i)=>{const tense=timeline==='flow'?['past','now','future'][Math.min(2,Math.floor(i*3/items.length))]:timeline;let lead;if(tense!==lastTense)lead=pick(leads[tense].filter(x=>x!==lastLead),rng);else if(i===items.length-1&&i>0)lead='Finally,';else lead=pick(bridges.filter(x=>x!==lastLead),rng);lastLead=lead;lastTense=tense;const effects=effectVariants[item.template.effect]||[item.template.effect];const freshEffects=effects.filter(x=>x!==lastEffect);const effect=pick(freshEffects.length?freshEffects:effects,rng);lastEffect=effect;const body=render(item,tense,item.template.body.includes('{q}')?quantity():'twelve',effect);let sentence=lead+' '+body.charAt(0).toLowerCase()+body.slice(1);if(tense==='future'&&i===items.length-1)sentence+=' '+pick(futureUpdates,rng);return sentence;});
   // Proper names keep their original casing even after a lead-in.
   for(let i=0;i<sentences.length;i++)for(const entry of dictionary.filter(d=>d.kind==='N'||(d.kind==='P'&&!genericPlaces.has(d.word))))sentences[i]=sentences[i].replace(new RegExp('\\b'+entry.word+'\\b','gi'),entry.word);
   const period=timeOfDay(now),greeting=greetings[period];
@@ -2678,8 +2734,66 @@ function shareURL(){if(!/^https?:$/.test(location.protocol))return '';const url=
 function drawShareQR(url){const qr=qrcode(0,'M');qr.addData(url,'Byte');qr.make();const quiet=4,scale=8,n=qr.getModuleCount(),canvas=$('share-qr');canvas.width=canvas.height=(n+quiet*2)*scale;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);canvas.hidden=false;}
 $('share').onclick=()=>{const url=shareURL();$('share-status').textContent='';$('install-guide').textContent='';$('share-note').textContent='';$('share-qr').hidden=true;$('share-url').hidden=!url;$('share-url').value=url;$('copy-url').disabled=!url;syncInstall();if(url){try{drawShareQR(url);}catch{$('share-note').textContent='QRを表示できませんでした。URLをコピーして共有してください。';}}else{$('share-note').textContent='公開したページをブラウザで開くと、URLとQRで共有できます。';}openDialog('share-dialog');};
 $('copy-url').onclick=async()=>{const url=shareURL();if(!url)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(url);$('share-status').textContent='URLをコピーしました。';}catch{const field=$('share-url');field.focus();field.select();field.setSelectionRange(0,url.length);$('share-status').textContent='URLを選択しました。長押ししてコピーしてください。';}};
-function offerUpdate(worker){waitingWorker=worker;$('update-banner').hidden=false;}$('update').onclick=()=>{if(!waitingWorker)return;if((draft||$('incoming').value)&&!window.confirm('更新すると入力中の文章と数字は消えます。更新しますか？'))return;updateRequested=true;$('update').disabled=true;waitingWorker.postMessage({type:'SKIP_WAITING'});};
-if('serviceWorker'in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested)location.reload();});navigator.serviceWorker.register('./nyabell-sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{if(reg.waiting)offerUpdate(reg.waiting);const watch=w=>{if(!w)return;const report=()=>{if(w.state==='installed'&&reg.active)offerUpdate(reg.waiting||w);};w.addEventListener('statechange',report);report();};watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));reg.update().catch(()=>{});}).catch(()=>{});}
+/* Manual checks never reload the page or discard a draft. */
+let swRegistration=null,registrationPromise=null,checkingUpdate=false;
+const canUpdate=()=>('serviceWorker' in navigator)&&window.isSecureContext&&location.protocol!=='file:';
+function updateMessage(text){$('update-status').textContent=text;}
+function offerUpdate(worker){
+ if(!worker||worker.state==='redundant')return;
+ waitingWorker=worker;$('update-banner').hidden=false;$('check-update').textContent='更新する';
+ updateMessage('新しいバージョンがあります。「更新する」で反映できます。');
+}
+function watchRegistration(reg){
+ if(reg.waiting)offerUpdate(reg.waiting);
+ const watch=worker=>{if(!worker)return;const report=()=>{if(worker.state==='installed'&&reg.active)offerUpdate(reg.waiting||worker);};worker.addEventListener('statechange',report);report();};
+ watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+}
+function ensureRegistration(){
+ if(swRegistration)return Promise.resolve(swRegistration);
+ if(registrationPromise)return registrationPromise;
+ registrationPromise=navigator.serviceWorker.register('./nyabell-sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{swRegistration=reg;watchRegistration(reg);return reg;}).catch(error=>{registrationPromise=null;throw error;});
+ return registrationPromise;
+}
+async function applyUpdate(){
+ if(!waitingWorker||updateRequested)return;
+ if(waitingWorker.state==='redundant'){waitingWorker=null;$('update-banner').hidden=true;$('check-update').textContent='更新を確認';updateMessage('もう一度、更新を確認してください。');return;}
+ if((draft||pending||composing||$('message').value||$('incoming').value)&&!window.confirm('更新すると入力中の内容は消えます。必要な内容をコピーしましたか？ 更新しますか？'))return;
+ updateRequested=true;$('update').disabled=true;$('check-update').disabled=true;updateMessage('更新しています…');
+ try{waitingWorker.postMessage({type:'SKIP_WAITING'});}catch{updateRequested=false;$('update').disabled=false;$('check-update').disabled=false;updateMessage('更新できませんでした。もう一度お試しください。');}
+}
+$('update').onclick=applyUpdate;
+function waitForInstallation(worker){
+ return new Promise((resolve,reject)=>{
+  const changed=()=>{if(worker.state==='installed'||worker.state==='activated'){clean();resolve();}else if(worker.state==='redundant'){clean();reject(Error('install'));}};
+  const timer=setTimeout(()=>{clean();resolve();},12000);
+  const clean=()=>{clearTimeout(timer);worker.removeEventListener('statechange',changed);};
+  worker.addEventListener('statechange',changed);changed();
+ });
+}
+$('check-update').onclick=async()=>{
+ if(checkingUpdate||updateRequested)return;
+ if(waitingWorker)return applyUpdate();
+ if(!canUpdate()){updateMessage(location.protocol==='file:'?'このファイルは手動更新に対応していません。新しいHTMLファイルを開いてください。':'この環境では更新を確認できません。公開サイトを対応ブラウザで開いてください。');return;}
+ if(navigator.onLine===false){updateMessage('オフラインです。接続してから、もう一度お試しください。');return;}
+ checkingUpdate=true;$('check-update').disabled=true;$('check-update').textContent='確認中…';updateMessage('新しいバージョンを確認しています…');
+ let timeout;
+ try{
+  await Promise.race([(async()=>{
+   const reg=await ensureRegistration();await reg.update();
+   if(reg.installing)await waitForInstallation(reg.installing);
+   if(reg.waiting)offerUpdate(reg.waiting);
+   if(waitingWorker)return;
+   if(reg.installing){updateMessage('更新の準備中です。少し待って、もう一度確認してください。');return;}
+   updateMessage('現在のアプリは最新です。');
+  })(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),15000);})]);
+ }catch(error){if(!waitingWorker)updateMessage(error.message==='timeout'?'確認に時間がかかっています。接続を確認して、もう一度お試しください。':'更新を確認できませんでした。接続を確認して、もう一度お試しください。');}
+ finally{clearTimeout(timeout);checkingUpdate=false;$('check-update').disabled=updateRequested;$('check-update').textContent=waitingWorker?'更新する':'更新を確認';}
+};
+if(canUpdate()){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested)location.reload();});
+ ensureRegistration().then(reg=>reg.update()).catch(()=>{});
+}
+
 
 
 function renderBellImage(pager){
