@@ -1115,7 +1115,7 @@ window.NyaLoading={
 <!-- ================= Settings / sub area ================= -->
 <dialog class="nya-ui-sheet nya-ui-share-sheet" id="nya-ui-sheet" aria-labelledby="nya-ui-sheet-title">
   <div class="nya-ui-sheet__inner">
-    <div class="nya-ui-sheet__head"><h2 class="nya-ui-sheet__title" id="nya-ui-sheet-title">NyaPlay <span id="nya-build" style="display:inline-block;font-family:var(--nya-ui-font-sans,sans-serif);font-size:11px;font-weight:400;letter-spacing:0;line-height:1.6;color:var(--nya-ui-text-2);vertical-align:middle">v96 · 2026/12/13</span></h2><button class="nya-ui-iconbtn" type="button" id="nya-ui-sheet-close" aria-label="閉じる"><svg aria-hidden="true"><use href="#nya-ui-i-close"/></svg></button></div>
+    <div class="nya-ui-sheet__head"><h2 class="nya-ui-sheet__title" id="nya-ui-sheet-title">NyaPlay <span id="nya-build" style="display:inline-block;font-family:var(--nya-ui-font-sans,sans-serif);font-size:11px;font-weight:400;letter-spacing:0;line-height:1.6;color:var(--nya-ui-text-2);vertical-align:middle">v97 · 2026/12/13</span></h2><button class="nya-ui-iconbtn" type="button" id="nya-ui-sheet-close" aria-label="閉じる"><svg aria-hidden="true"><use href="#nya-ui-i-close"/></svg></button></div>
     <div id="nya-ui-share-qr" class="nya-ui-share-qr" aria-label="NyaPlayトップページのQRコード"></div>
     <button class="nya-ui-btn nya-ui-share-copy" type="button" data-action="share"><svg aria-hidden="true"><use href="#nya-ui-i-share"/></svg>共有URLをコピー</button>
     <button class="nya-ui-btn nya-ui-btn--primary nya-ui-share-install" type="button" data-action="install"><svg aria-hidden="true"><use href="#nya-ui-i-install"/></svg>インストール</button>
@@ -3908,8 +3908,17 @@ const theme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const active=()=>core.tracks[core.index].inRotation;
 let selectionTimer=0;
 function cancelSelection(){clearTimeout(selectionTimer);selectionTimer=0;}
-function select(index){
+function select(index,source='manual'){
  cancelSelection();refreshRingInfo();
+ // A completed roulette draw commits immediately, even during playback/loading.
+ // Ordinary browsing still keeps its delayed, non-interrupting selection.
+ if(source==='spin'){
+  const state=R.getState();
+  if(document.hidden||player.hidden||!state||state.spinning||state.dragging||state.moving||state.frontIndex!==index||index===core.index)return;
+  const play=!audio.paused||ui.s.isLoading;
+  selecting=true;try{ui.emit('onTrackSelect',index,{play});}finally{selecting=false;}
+  refreshRingInfo();return;
+ }
  selectionTimer=setTimeout(()=>{
   selectionTimer=0;const state=R.getState();
   if(document.hidden||player.hidden||state.spinning||state.dragging||state.moving||state.frontIndex!==index||index===core.index)return;
@@ -3924,7 +3933,7 @@ new MutationObserver(()=>{if(player.hidden)cancelSelection();}).observe(player,{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelSelection();});
 
 R.mount({container:host,tracks,initialIndex:core.tracks[core.index].inRotation?core.index:core.rotation[0],theme:theme(),
- onSelectionChange:({index})=>select(index)
+ onSelectionChange:({index,source})=>select(index,source)
 });
 R.hide();
 window.NyaRouletteTransport={
