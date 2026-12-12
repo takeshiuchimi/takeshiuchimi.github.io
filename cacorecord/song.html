@@ -1115,7 +1115,7 @@ window.NyaLoading={
 <!-- ================= Settings / sub area ================= -->
 <dialog class="nya-ui-sheet nya-ui-share-sheet" id="nya-ui-sheet" aria-labelledby="nya-ui-sheet-title">
   <div class="nya-ui-sheet__inner">
-    <div class="nya-ui-sheet__head"><h2 class="nya-ui-sheet__title" id="nya-ui-sheet-title">NyaPlay <span id="nya-build" style="display:inline-block;font-family:var(--nya-ui-font-sans,sans-serif);font-size:11px;font-weight:400;letter-spacing:0;line-height:1.6;color:var(--nya-ui-text-2);vertical-align:middle">v97 · 2026/12/13</span></h2><button class="nya-ui-iconbtn" type="button" id="nya-ui-sheet-close" aria-label="閉じる"><svg aria-hidden="true"><use href="#nya-ui-i-close"/></svg></button></div>
+    <div class="nya-ui-sheet__head"><h2 class="nya-ui-sheet__title" id="nya-ui-sheet-title">NyaPlay <span id="nya-build" style="display:inline-block;font-family:var(--nya-ui-font-sans,sans-serif);font-size:11px;font-weight:400;letter-spacing:0;line-height:1.6;color:var(--nya-ui-text-2);vertical-align:middle">v98 · 2026/12/13</span></h2><button class="nya-ui-iconbtn" type="button" id="nya-ui-sheet-close" aria-label="閉じる"><svg aria-hidden="true"><use href="#nya-ui-i-close"/></svg></button></div>
     <div id="nya-ui-share-qr" class="nya-ui-share-qr" aria-label="NyaPlayトップページのQRコード"></div>
     <button class="nya-ui-btn nya-ui-share-copy" type="button" data-action="share"><svg aria-hidden="true"><use href="#nya-ui-i-share"/></svg>共有URLをコピー</button>
     <button class="nya-ui-btn nya-ui-btn--primary nya-ui-share-install" type="button" data-action="install"><svg aria-hidden="true"><use href="#nya-ui-i-install"/></svg>インストール</button>
@@ -3543,7 +3543,7 @@ function createInstance(o){
       // Rear jackets reveal their pale reverse; the elevated far arc completes the ring.
       c.dataset.back=String(back);
       c.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateZ(5deg) rotateX(-10deg) rotateY(${a.toFixed(2)}deg)`;
-      c.style.zIndex=String(100+Math.round(Math.cos(rad)*40));
+      c.style.zIndex=String(N-Math.round(ad)); // Rank by distance: the front card must win even with dense rings.
       c.style.opacity=String(back ? .50+.12*(1+Math.cos(rad)) : .65+.35*Math.cos(rad));
       shades[i].style.opacity=String(back ? .30 : .12*(1-Math.cos(rad)));
     }
