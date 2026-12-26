@@ -133,8 +133,8 @@
   <section class="tier lower" id="tierLower"></section>
 
   <div class="hint" id="hint">
-    <b>つながる2段鍵盤</b> 下段がド〜ミ、上段がファ〜ラ。下段の右端のミの隣が、上段の左端のファです。<br>
-    <b>PCキーボード</b> 上段:Q〜Pが白鍵(2・3・4・6・7・9・0が黒鍵) / 下段:Z〜/が白鍵(S・D・G・H・J・L・;が黒鍵)<br>
+    <b>つながる2段鍵盤</b> 下段がド〜ミ、上段がファ〜シ。下段の右端のミの隣が、上段の左端のファです。<br>
+    <b>PCキーボード</b> 上段:Q〜[が白鍵(2・3・4・6・7・9・0・-が黒鍵) / 下段:Z〜/が白鍵(S・D・G・H・J・L・;が黒鍵)<br>
     鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。
   </div>
 </div>
@@ -386,17 +386,19 @@ function noteOff(voice, tauOverride, when){
 }
 
 // ---- 鍵盤の画面 ----
-// 鍵盤の並び(白鍵10個)。下段はド始まり(ド〜次のオクターブのミ)、上段はファ始まり(ファ〜次のオクターブのラ)。
+// 鍵盤の並び。下段はド始まり(ド〜次のオクターブのミ、白鍵10個)、上段はファ始まり(ファ〜次のオクターブのシ、白鍵11個)。
 // 下段のミの次が上段のファなので、2段をつなげて1本の長い鍵盤として使える。
+// 黒鍵のグループは、下段が「2・3・2」、上段が「3・2・3」で、本物の鍵盤と同じ並びになる
+// (上段をラで止めると最後のラ♯を置けず「3・2・2」になってしまうため、シまで伸ばしている)。
 // white: 各白鍵の半音位置(開始音から) / black: [左隣の白鍵の番号, 半音位置]
 const LAYOUTS = {
   0:{ white:[0,2,4,5,7,9,11,12,14,16], black:[[0,1],[1,3],[3,6],[4,8],[5,10],[7,13],[8,15]], first:'C', last:'E' },
-  5:{ white:[0,2,4,6,7,9,11,12,14,16], black:[[0,1],[1,3],[2,5],[4,8],[5,10],[7,13],[8,15]], first:'F', last:'A' },
+  5:{ white:[0,2,4,6,7,9,11,12,14,16,18], black:[[0,1],[1,3],[2,5],[4,8],[5,10],[7,13],[8,15],[9,17]], first:'F', last:'B' },
 };
 const PC_KEYS = {
-  upper:{ white:['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],
-          black:['Digit2','Digit3','Digit4','Digit6','Digit7','Digit9','Digit0'],
-          wlab:['Q','W','E','R','T','Y','U','I','O','P'], blab:['2','3','4','6','7','9','0'] },
+  upper:{ white:['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft'],
+          black:['Digit2','Digit3','Digit4','Digit6','Digit7','Digit9','Digit0','Minus'],
+          wlab:['Q','W','E','R','T','Y','U','I','O','P','['], blab:['2','3','4','6','7','9','0','-'] },
   lower:{ white:['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash'],
           black:['KeyS','KeyD','KeyG','KeyH','KeyJ','KeyL','Semicolon'],
           wlab:['Z','X','C','V','B','N','M',',','.','/'], blab:['S','D','G','H','J','L',';'] },
