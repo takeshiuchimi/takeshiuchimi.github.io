@@ -107,6 +107,26 @@
     .kb.kb-kit .wkey{ font-size:9.5px; padding-bottom:6px; }
     .kb.kb-kit .bkey{ font-size:8px; padding-bottom:5px; }
   }
+  .tbtn.icon{ min-width:38px; padding:6px 8px; font-size:15px; }
+  .tbtn.on{ background:var(--gold); color:#3a2e20; border-color:var(--gold); }
+  .chord-chip{ display:flex; align-items:baseline; gap:4px; background:var(--card-bg); border:2px solid var(--gold); border-radius:10px; padding:2px 8px; white-space:nowrap; }
+  .chord-chip[hidden]{ display:none; }
+  .cc-now{ font-size:17px; font-weight:bold; }
+  .cc-next{ font-size:11px; color:var(--brown); }
+  /* いまのコードの構成音の鍵(伴奏中) */
+  .wkey.ct{ background:color-mix(in srgb,var(--gold) 38%,#fff); }
+  .bkey.ct{ background:linear-gradient(#9a7a22,#4d3d0e); }
+  .wkey.ct.on{ background:color-mix(in srgb,var(--tier-color) 55%,#fff); }
+  .bkey.ct.on{ background:var(--tier-color); }
+  /* 設定の画面 */
+  .set-modal{ text-align:left; }
+  .set-modal h2{ text-align:center; }
+  .set-sec{ font-size:12px; font-weight:bold; color:var(--brown); margin:12px 0 4px; border-bottom:1px solid var(--cream-deep); padding-bottom:2px; }
+  .set-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:7px 0; font-size:13px; font-weight:bold; }
+  .set-row select{ font-size:14px; padding:6px; border:2px solid var(--brown); border-radius:8px; background:var(--tile-bg); color:var(--line-dark); max-width:62%; }
+  .set-row input[type=range]{ flex:1; max-width:62%; accent-color:var(--gold); }
+  .set-modal .row{ position:sticky; bottom:-1px; background:var(--card-bg); padding:8px 0 2px; margin-top:8px; justify-content:center; }
+  .set-preview{ font-size:12px; color:var(--brown); margin:-2px 0 4px; word-break:break-all; }
   /* 音色を選ぶ画面 */
   .pick-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 4px; }
   .pick-item{
@@ -144,10 +164,11 @@
 <body>
 <div class="app">
   <header>
-    <h1>🐾 NyaSyn<small>ニャーシンセ v0.2</small></h1>
-    <button class="tbtn" id="relBtn" aria-label="余韻の長さ">余韻:ふつう</button>
-    <button class="tbtn" id="infoBtn" aria-label="このアプリについて(QRコード)">ⓘ</button>
-    <button class="tbtn" id="themeBtn" aria-label="ダークモード切替">🌙</button>
+    <h1>🐾 NyaSyn<small>ニャーシンセ v0.3</small></h1>
+    <div class="chord-chip" id="chordChip" hidden><span class="cc-now" id="ccNow"></span><span class="cc-next" id="ccNext"></span></div>
+    <button class="tbtn icon" id="playBtn" aria-label="伴奏を始める">▶</button>
+    <button class="tbtn icon" id="setBtn" aria-label="設定(伴奏・余韻・画面)">⚙</button>
+    <button class="tbtn icon" id="infoBtn" aria-label="このアプリについて(QRコード)">ⓘ</button>
   </header>
 
   <section class="tier upper" id="tierUpper"></section>
@@ -157,11 +178,30 @@
     <b>つながる2段鍵盤</b> 下段がド〜ミ、上段がファ〜シ。下段の右端のミの隣が、上段の左端のファです。<br>
     <b>PCキーボード</b> 上段:Q〜[が白鍵(2・3・4・6・7・9・0・-が黒鍵) / 下段:Z〜/が白鍵(S・D・G・H・J・L・;が黒鍵)<br>
     鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>
-    <b>ドラム・打楽器</b> 鍵の名前の音が鳴ります(離しても音は自然に消えます)。
+    <b>ドラム・打楽器</b> 鍵の名前の音が鳴ります(離しても音は自然に消えます)。<br>
+    <b>自動伴奏</b> ヘッダーの ▶ で始まり、⚙ でキー・コード進行・弾き方・テンポを変えられます。金色の鍵が、いまのコードの音です。
   </div>
 </div>
 
 
+<div class="modal-back" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal set-modal">
+    <h2 id="setTitle">設定</h2>
+    <div class="set-sec">自動伴奏(ヘッダーの ▶ で始まります)</div>
+    <label class="set-row"><span>キー</span><select id="accKey"></select></label>
+    <label class="set-row"><span>コード進行</span><select id="accProg"></select></label>
+    <div class="set-preview" id="accPreview"></div>
+    <label class="set-row"><span>弾き方</span><select id="accPat"></select></label>
+    <label class="set-row"><span>拍子</span><select id="accTs"></select></label>
+    <label class="set-row"><span>テンポ <b id="bpmVal"></b></span><input type="range" id="accBpm" min="60" max="180" step="1"></label>
+    <label class="set-row"><span>伴奏の音色</span><select id="accInst"></select></label>
+    <label class="set-row"><span>伴奏の音量</span><input type="range" id="accVol" min="0" max="100" step="1"></label>
+    <div class="set-sec">全体</div>
+    <div class="set-row"><span>余韻の長さ</span><button class="tbtn" id="relBtn" aria-label="余韻の長さ">余韻:ふつう</button></div>
+    <div class="set-row"><span>画面の明るさ</span><button class="tbtn" id="themeBtn" aria-label="ダークモード切替">🌙</button></div>
+    <div class="row"><button class="tbtn" id="setClose">閉じる</button></div>
+  </div>
+</div>
 <div class="modal-back" id="instPicker" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
   <div class="modal">
     <h2 id="pickTitle">音色を選ぶ</h2>
@@ -184,7 +224,7 @@
       iPhone:Safariの共有ボタン →「ホーム画面に追加」<br>
       Android:Chromeのメニュー →「ホーム画面に追加」または「アプリをインストール」<br>
       一度開けば、通信なしでも使えます。<br><br>
-      <b>NyaSyn v0.2.0</b> / 音はすべて、その場で作っています(音声ファイルなし)。<br>音色:ピアノ・ギター・フルート・オルガン・ベース・ストリングス・ベル・ハープ・シンセ・マリンバ・ドラム・打楽器
+      <b>NyaSyn v0.3.0</b> / 音はすべて、その場で作っています(音声ファイルなし)。<br>音色:ピアノ・ギター・フルート・オルガン・ベース・ストリングス・ベル・ハープ・シンセ・マリンバ・ドラム・打楽器
     </div>
   </div>
 </div>
@@ -553,7 +593,7 @@ function getBus(tier){
   }else{
     inp.connect(out);
   }
-  out.gain.value = 0.55 * def.level;
+  out.gain.value = 0.55 * def.level * (tier.volume !== undefined ? tier.volume : 1);
   out.connect(masterGain);
   tier.bus = { ctx:c, inst:tier.inst, input:inp, out };
   return tier.bus;
@@ -677,6 +717,7 @@ function refreshTier(tier){
     else it.el.textContent = it.pcLabel;
   });
   root.querySelector('[data-role="octLabel"]').textContent = octLabel(tier);
+  if(typeof ACC !== 'undefined' && ACC.curChord) applyChordTones(ACC.curChord);
   root.querySelector('[data-oct="-1"]').disabled = tier.oct <= OCT_MIN;
   root.querySelector('[data-oct="1"]').disabled = tier.oct >= OCT_MAX;
 }
@@ -797,7 +838,7 @@ themeBtn.addEventListener('click', ()=>{
 function saveSettings(){
   try{
     localStorage.setItem('nyasynth_v01', JSON.stringify({
-      tiers: tiers.map(t=>({ id:t.id, inst:t.inst, oct:t.oct })), relIdx
+      tiers: tiers.map(t=>({ id:t.id, inst:t.inst, oct:t.oct })), relIdx, acc:accSet
     }));
   }catch(e){}
 }
@@ -811,7 +852,202 @@ function loadSettings(){
       if(t && Number.isInteger(st.oct)) t.oct = Math.max(OCT_MIN, Math.min(OCT_MAX, st.oct));
     });
     if(Number.isInteger(s.relIdx) && REL_SETTINGS[s.relIdx]) relIdx = s.relIdx;
+    const a = s.acc;
+    if(a){
+      if(Number.isInteger(a.key) && a.key >= 0 && a.key < 12) accSet.key = a.key;
+      if(PROGS.some(p=>p.id===a.prog)) accSet.prog = a.prog;
+      if(PATTERNS.some(p=>p.id===a.pat)) accSet.pat = a.pat;
+      if(TIME_SIGS.some(t=>t.id===a.ts)) accSet.ts = a.ts;
+      if(Number.isFinite(a.bpm) && a.bpm >= 60 && a.bpm <= 180) accSet.bpm = Math.round(a.bpm);
+      if(INSTRUMENTS[a.inst] && !INSTRUMENTS[a.inst].kit) accSet.inst = a.inst;
+      if(Number.isFinite(a.vol) && a.vol >= 0 && a.vol <= 100) accSet.vol = Math.round(a.vol);
+      accTier.inst = accSet.inst; accTier.volume = accSet.vol/100;
+    }
   }catch(e){}
+}
+
+// ---- 自動伴奏(v0.3): コード進行 × 弾き方(アルペジオなど) ----
+// コード進行は「キーの主音からの半音数+コードの種類」で持つので、キーを変えると全部が移調される。
+// 弾き方は「1小節を8分音符で区切ったマスに、コードのどの音を弾くか」を並べたもの(根音・3度・5度・オクターブ上・和音)。
+// 同じ弾き方に、どのコード進行を組み合わせても、必ずそのコードの構成音だけが鳴るので濁らない。
+const KEY_LABELS = ['C (ド)','D♭ (レ♭)','D (レ)','E♭ (ミ♭)','E (ミ)','F (ファ)','F♯ (ファ♯)','G (ソ)','A♭ (ラ♭)','A (ラ)','B♭ (シ♭)','B (シ)'];
+const NAMES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NAMES_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const FLAT_KEYS = new Set([1,3,5,8,10]); // D♭・E♭・F・A♭・B♭ は ♭ 表記
+const noteName = (pc, key)=> (FLAT_KEYS.has(key) ? NAMES_FLAT : NAMES_SHARP)[((pc%12)+12)%12];
+const CHORD_INT = { M:[0,4,7,12], m:[0,3,7,12], '7':[0,4,7,10], m7:[0,3,7,10], M7:[0,4,7,11] }; // 根音・3度・5度・4番目(7度かオクターブ)
+const CHORD_PCS = { M:[0,4,7], m:[0,3,7], '7':[0,4,7,10], m7:[0,3,7,10], M7:[0,4,7,11] };       // 鍵盤を光らせる構成音
+const CHORD_SUFFIX = { M:'', m:'m', '7':'7', m7:'m7', M7:'maj7' };
+
+const PROGS = [
+  { id:'pop',    name:'定番ポップ Ⅰ–Ⅴ–ⅵ–Ⅳ',            chords:[[0,'M'],[7,'M'],[9,'m'],[5,'M']] },
+  { id:'royal',  name:'王道進行 Ⅳ–Ⅴ–ⅲ–ⅵ',              chords:[[5,'M'],[7,'M'],[4,'m'],[9,'m']] },
+  { id:'komuro', name:'小室進行 ⅵ–Ⅳ–Ⅴ–Ⅰ',              chords:[[9,'m'],[5,'M'],[7,'M'],[0,'M']] },
+  { id:'canon',  name:'カノン Ⅰ–Ⅴ–ⅵ–ⅲ–Ⅳ–Ⅰ–Ⅳ–Ⅴ',      chords:[[0,'M'],[7,'M'],[9,'m'],[4,'m'],[5,'M'],[0,'M'],[5,'M'],[7,'M']] },
+  { id:'turn',   name:'循環 Ⅰ–ⅵ–ⅱ–Ⅴ',                  chords:[[0,'M'],[9,'m'],[2,'m'],[7,'M']] },
+  { id:'jazz',   name:'ジャズ ⅱ7–Ⅴ7–Ⅰmaj7',            chords:[[2,'m7'],[7,'7'],[0,'M7'],[0,'M7']] },
+  { id:'blues',  name:'ブルース(12小節)',               chords:[[0,'7'],[0,'7'],[0,'7'],[0,'7'],[5,'7'],[5,'7'],[0,'7'],[0,'7'],[7,'7'],[5,'7'],[0,'7'],[7,'7']] },
+];
+// 弾き方: 1小節のマス(8分音符)。R=根音 3=3度 5=5度 O=オクターブ上の根音 A=和音(4音) 0=休み。len=音を伸ばすマス数
+// 4/4拍子は8マス、3/4と6/8拍子は6マス
+const PATTERNS = [
+  { id:'block',  name:'ブロック(和音をゆったり)', p8:['A',0,0,0,'A',0,0,0],          len8:4, p6:['A',0,0,'A',0,0],     len6:3 },
+  { id:'up',     name:'アルペジオ(上へ)',         p8:['R','3','5','O','R','3','5','O'], len8:2, p6:['R','3','5','O','5','3'], len6:2 },
+  { id:'down',   name:'アルペジオ(下へ)',         p8:['O','5','3','R','O','5','3','R'], len8:2, p6:['O','5','3','R','3','5'], len6:2 },
+  { id:'wave',   name:'アルペジオ(往復)',         p8:['R','3','5','O','5','3','5','3'], len8:2, p6:['R','3','5','O','5','3'], len6:2 },
+  { id:'strum',  name:'リズム刻み(ポップ・ワルツ)', p8:['A',0,0,'A',0,'A',0,0],       len8:2, p6:['R',0,'A',0,'A',0],   len6:2 },
+  { id:'ballad', name:'バラード(ゆったり)',       p8:['R',0,'3',0,'5',0,'3',0],       len8:2, p6:['R',0,'5',0,'3',0],   len6:2 },
+];
+const TIME_SIGS = [ {id:'4/4', steps:8}, {id:'3/4', steps:6}, {id:'6/8', steps:6} ];
+const ACC_DEFAULT = { key:0, prog:'pop', pat:'wave', ts:'4/4', bpm:100, inst:'organ', vol:70 };
+const accSet = Object.assign({}, ACC_DEFAULT);
+const accTier = { id:'acc', label:'伴奏', inst:accSet.inst, oct:3, start:0, volume:accSet.vol/100, bus:null, keyIndex:{} };
+
+// 1小節ぶんのコードと、鳴らす音の一覧を作る(音を出す処理とは切り離した、計算だけの関数)
+function planBar(progId, key, patId, tsId, barIdx){
+  const prog = PROGS.find(p=>p.id===progId) || PROGS[0];
+  const pat = PATTERNS.find(p=>p.id===patId) || PATTERNS[0];
+  const ts = TIME_SIGS.find(t=>t.id===tsId) || TIME_SIGS[0];
+  const [deg, q] = prog.chords[((barIdx % prog.chords.length) + prog.chords.length) % prog.chords.length];
+  const rootPc = (key + deg) % 12;
+  const rootMidi = 48 + rootPc - (rootPc >= 7 ? 12 : 0); // 根音を G2〜F3 の範囲にそろえる
+  const tones = CHORD_INT[q];
+  const steps = ts.steps, cells = steps === 8 ? pat.p8 : pat.p6, len = steps === 8 ? pat.len8 : pat.len6;
+  const events = [];
+  cells.forEach((tok, i)=>{
+    if(!tok) return;
+    const vel = i === 0 ? 0.9 : (tsId === '6/8' ? (i === 3 ? 0.75 : 0.55) : (i % 2 === 0 ? 0.7 : 0.55));
+    const add = (iv)=> events.push({ step:i, midi:rootMidi + iv, len, vel });
+    if(tok === 'A') tones.forEach(add);
+    else if(tok === 'R') add(tones[0]);
+    else if(tok === '3') add(tones[1]);
+    else if(tok === '5') add(tones[2]);
+    else if(tok === 'O') add(12);
+  });
+  return { chord:{ rootPc, q, label: noteName(rootPc, key) + CHORD_SUFFIX[q], pcs: CHORD_PCS[q].map(iv=> (rootPc + iv) % 12) }, steps, events };
+}
+function progChordNames(progId, key){
+  const prog = PROGS.find(p=>p.id===progId) || PROGS[0];
+  return prog.chords.map(([deg,q])=> noteName((key+deg)%12, key) + CHORD_SUFFIX[q]);
+}
+
+// 再生: 少し先(約0.15秒)までの音を、音声の時計で正確な時刻を指定して予約していく(画面の処理が遅れても拍がずれない)
+const ACC = { playing:false, barIdx:0, stepIdx:0, nextTime:0, bar:null, timer:null, raf:0, pending:[], uiQ:[], curChord:null };
+const ACC_LOOKAHEAD = 0.15;
+const stepSeconds = ()=> 30 / accSet.bpm; // 8分音符の長さ(テンポは4分音符が1分間に何回か)
+
+function accTick(){
+  const c = ctx;
+  if(!ACC.playing || !c) return;
+  // 鳴らし終える時刻になった音を離す
+  for(let i = ACC.pending.length-1; i >= 0; i--){
+    const p = ACC.pending[i];
+    if(p.time <= c.currentTime + ACC_LOOKAHEAD){ noteOff(p.voice, undefined, p.time); ACC.pending.splice(i,1); }
+  }
+  let guard = 0;
+  while(ACC.nextTime < c.currentTime + ACC_LOOKAHEAD && guard++ < 64){
+    if(ACC.stepIdx === 0 || !ACC.bar){
+      ACC.bar = planBar(accSet.prog, accSet.key, accSet.pat, accSet.ts, ACC.barIdx);
+      const chord = ACC.bar.chord, nextBar = planBar(accSet.prog, accSet.key, accSet.pat, accSet.ts, ACC.barIdx+1);
+      ACC.uiQ.push({ time:ACC.nextTime, fn:()=> showChord(chord, nextBar.chord) });
+    }
+    const t = ACC.nextTime, sd = stepSeconds();
+    ACC.bar.events.filter(e=> e.step === ACC.stepIdx).forEach(e=>{
+      const v = noteOn(accTier, e.midi, e.vel, t);
+      if(v) ACC.pending.push({ time:t + e.len*sd, voice:v });
+    });
+    ACC.nextTime += sd;
+    ACC.stepIdx++;
+    if(ACC.stepIdx >= ACC.bar.steps){ ACC.stepIdx = 0; ACC.barIdx++; }
+  }
+}
+function accUiLoop(){
+  if(!ACC.playing || !ctx) return;
+  while(ACC.uiQ.length && ACC.uiQ[0].time <= ctx.currentTime){ ACC.uiQ.shift().fn(); }
+  ACC.raf = requestAnimationFrame(accUiLoop);
+}
+function showChord(chord, next){
+  ACC.curChord = chord;
+  const chip = document.getElementById('chordChip');
+  chip.hidden = false;
+  document.getElementById('ccNow').textContent = chord.label;
+  document.getElementById('ccNext').textContent = '→' + next.label;
+  applyChordTones(chord);
+}
+// いまのコードの構成音の鍵を光らせる(ドラム・打楽器の段は対象外)
+function applyChordTones(chord){
+  tiers.forEach(t=>{
+    const kit = !!INSTRUMENTS[t.inst].kit;
+    (keyEls[t.id] || []).forEach(it=>{
+      const on = !!chord && !kit && chord.pcs.includes((baseMidi(t) + it.semi) % 12);
+      it.el.classList.toggle('ct', on);
+    });
+  });
+}
+function startAcc(){
+  const c = getCtx();
+  if(!c || ACC.playing) return;
+  ACC.playing = true; ACC.barIdx = 0; ACC.stepIdx = 0; ACC.bar = null; ACC.pending = []; ACC.uiQ = [];
+  ACC.nextTime = c.currentTime + 0.15;
+  ACC.timer = setInterval(accTick, 25);
+  accTick();
+  ACC.raf = requestAnimationFrame(accUiLoop);
+  refreshPlayBtn();
+}
+function stopAcc(){
+  if(!ACC.playing) return;
+  ACC.playing = false;
+  clearInterval(ACC.timer); cancelAnimationFrame(ACC.raf);
+  ACC.pending.forEach(p=> noteOff(p.voice, 0.08)); // 鳴りかけの音は、すぐ(短い余韻で)止める
+  ACC.pending = []; ACC.uiQ = []; ACC.bar = null; ACC.curChord = null;
+  document.getElementById('chordChip').hidden = true;
+  applyChordTones(null);
+  refreshPlayBtn();
+}
+function refreshPlayBtn(){
+  const b = document.getElementById('playBtn');
+  b.textContent = ACC.playing ? '■' : '▶';
+  b.classList.toggle('on', ACC.playing);
+  b.setAttribute('aria-label', ACC.playing ? '伴奏を止める' : '伴奏を始める');
+}
+
+// ---- 設定の画面(伴奏・余韻・画面の明るさ) ----
+function setupAccUi(){
+  const fill = (id, items, getVal, getLabel)=>{ document.getElementById(id).innerHTML = items.map(x=>`<option value="${getVal(x)}">${getLabel(x)}</option>`).join(''); };
+  fill('accKey', KEY_LABELS.map((l,i)=>i), i=>i, i=>KEY_LABELS[i]);
+  fill('accProg', PROGS, p=>p.id, p=>p.name);
+  fill('accPat', PATTERNS, p=>p.id, p=>p.name);
+  fill('accTs', TIME_SIGS, t=>t.id, t=>t.id + '拍子');
+  fill('accInst', INST_KEYS.filter(k=>!INSTRUMENTS[k].kit), k=>k, k=>INSTRUMENTS[k].icon + ' ' + INSTRUMENTS[k].name);
+  const sync = ()=>{
+    document.getElementById('accKey').value = accSet.key;
+    document.getElementById('accProg').value = accSet.prog;
+    document.getElementById('accPat').value = accSet.pat;
+    document.getElementById('accTs').value = accSet.ts;
+    document.getElementById('accInst').value = accSet.inst;
+    document.getElementById('accBpm').value = accSet.bpm; document.getElementById('bpmVal').textContent = accSet.bpm;
+    document.getElementById('accVol').value = accSet.vol;
+    document.getElementById('accPreview').textContent = progChordNames(accSet.prog, accSet.key).join(' → ') + ' (くり返し)';
+  };
+  const bind = (id, fn, evt)=> document.getElementById(id).addEventListener(evt || 'change', (e)=>{ fn(e.target.value); sync(); saveSettings(); });
+  bind('accKey',  v=>{ accSet.key = Number(v); });
+  bind('accProg', v=>{ accSet.prog = v; ACC.barIdx = 0; });
+  bind('accPat',  v=>{ accSet.pat = v; });
+  bind('accTs',   v=>{ accSet.ts = v; ACC.stepIdx = 0; });
+  bind('accInst', v=>{ accSet.inst = v; accTier.inst = v; });
+  bind('accBpm',  v=>{ accSet.bpm = Number(v); }, 'input');
+  bind('accVol',  v=>{ accSet.vol = Number(v); accTier.volume = accSet.vol/100; if(accTier.bus) accTier.bus.out.gain.value = 0.55 * INSTRUMENTS[accTier.inst].level * accTier.volume; }, 'input');
+  sync();
+  const modal = document.getElementById('setModal');
+  document.getElementById('setBtn').addEventListener('click', ()=>{ releaseAll(); sync(); modal.classList.add('open'); });
+  const close = ()=> modal.classList.remove('open');
+  document.getElementById('setClose').addEventListener('click', close);
+  modal.addEventListener('click', (e)=>{ if(e.target === modal) close(); });
+  window.addEventListener('keydown', (e)=>{ if(e.code === 'Escape') close(); });
+  document.getElementById('playBtn').addEventListener('click', ()=>{ ACC.playing ? stopAcc() : startAcc(); });
+  // 画面が見えない間は、タイマーが遅くなって拍が乱れるので止める
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stopAcc(); });
+  refreshPlayBtn();
 }
 
 // ---- 音色を選ぶ画面 ----
@@ -874,17 +1110,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   applyTheme(dark);
   loadSettings();
   tiers.forEach(buildTier);
+  setupAccUi();
   refreshRel();
   // タッチ端末ではキー表示(文字)を隠す
   if(window.matchMedia && matchMedia('(hover: none)').matches){
     document.querySelectorAll('.kb').forEach(k=>k.classList.add('kb-label-hide'));
     const h = document.getElementById('hint');
-    h.innerHTML = '鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>押したまま指を動かすと、グリッサンドになります。段ごとに音色と音域を変えられます。<br>ドラム・打楽器は、鍵の名前の音が鳴ります。';
+    h.innerHTML = '鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>押したまま指を動かすと、グリッサンドになります。段ごとに音色と音域を変えられます。<br>ドラム・打楽器は、鍵の名前の音が鳴ります。<br>▶で自動伴奏が始まり、⚙で設定できます。金色の鍵が、いまのコードの音です。';
   }
 })();
 
 // テスト用(通常の操作には影響しない)
-window.__nyasynth = { INSTRUMENTS, INST_KEYS, KITS, PIECES, tiers, noteOn, noteOff, getCtx, REL_SETTINGS, pluckBuffer, LAYOUTS, baseMidi, CODE_MAP };
+window.__nyasynth = { planBar, progChordNames, PROGS, PATTERNS, TIME_SIGS, ACC, accSet, accTier, startAcc, stopAcc, accTick, INSTRUMENTS, INST_KEYS, KITS, PIECES, tiers, noteOn, noteOff, getCtx, REL_SETTINGS, pluckBuffer, LAYOUTS, baseMidi, CODE_MAP };
 </script>
 </body>
 </html>

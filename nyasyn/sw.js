@@ -1,6 +1,6 @@
 /* NyaSyn Service Worker — 一度開けば、オフラインでも動くようにする。
    アプリを更新したら、下のCACHE_VERSIONを必ず上げること(上げないと、古い版が使われ続ける)。 */
-const CACHE_VERSION = 'nyasyn-v0.2.0';
+const CACHE_VERSION = 'nyasyn-v0.3.0';
 const PRECACHE = [
   './',
   './index.html',
