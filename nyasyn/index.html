@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>NyaSyn</title>
+<meta name="description" content="NyaSyn(ニャーシンセ) — 2段鍵盤で、ピアノ・ギター・フルート・オルガンを弾けるシンセ。">
+<meta name="theme-color" content="#8B6F47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NyaSyn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<style>
+  :root{
+    --cream:#FBF6E9; --cream-deep:#F3E6D0; --brown:#8B6F47; --brown-deep:#6B5335;
+    --gold:#D4AF37; --line-dark:#3A2E20; --card-bg:#FFFFFF; --tile-bg:#FBF6E9;
+    --upper:#D9622B; --lower:#2B8FA0;
+  }
+  html.dark-mode{
+    --cream:#181410; --cream-deep:#2E2620; --brown:#B08A5E; --brown-deep:#8C6C48;
+    --gold:#E0C158; --line-dark:#F0E6D8; --card-bg:#3d342a; --tile-bg:#241E18;
+    --upper:#E07840; --lower:#4FB3C4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; background:var(--cream); color:var(--line-dark);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    overscroll-behavior:none; -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+  .app{ max-width:760px; margin:0 auto; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); }
+  header{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  h1{ font-size:20px; margin:0; flex:1; }
+  h1 small{ font-size:11px; font-weight:normal; color:var(--brown); margin-left:4px; }
+  .tbtn{
+    border:2px solid var(--brown); background:var(--card-bg); color:var(--line-dark);
+    border-radius:10px; padding:6px 10px; font-size:13px; font-weight:bold; cursor:pointer;
+  }
+  .tier{
+    background:var(--card-bg); border:3px solid var(--tier-color); border-radius:14px;
+    padding:8px 8px 10px; margin-bottom:10px;
+  }
+  .tier.upper{ --tier-color:var(--upper); }
+  .tier.lower{ --tier-color:var(--lower); }
+  .tier-head{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+  .tier-name{ font-weight:bold; color:var(--tier-color); font-size:14px; min-width:34px; }
+  .inst-row{ display:flex; gap:4px; order:3; flex:1 1 100%; }
+  .inst-btn{
+    border:2px solid var(--brown); background:var(--tile-bg); color:var(--line-dark);
+    border-radius:9px; padding:7px 2px; font-size:12px; cursor:pointer; white-space:nowrap; flex:1; min-width:0;
+  }
+  .inst-btn.on{ background:var(--tier-color); color:#fff; border-color:var(--tier-color); font-weight:bold; }
+  .oct-ctrl{ display:flex; align-items:center; gap:4px; margin-left:auto; }
+  .oct-btn{
+    width:34px; height:30px; border:2px solid var(--brown); background:var(--tile-bg); color:var(--line-dark);
+    border-radius:8px; font-size:14px; cursor:pointer; padding:0;
+  }
+  .oct-btn:disabled{ opacity:.35; }
+  .oct-label{ font-size:12px; min-width:68px; text-align:center; font-weight:bold; }
+  .kb{ position:relative; height:150px; touch-action:none; }
+  .wkey{
+    position:absolute; top:0; bottom:0; background:#fff; border:1px solid #6b6b6b;
+    border-radius:0 0 6px 6px; display:flex; align-items:flex-end; justify-content:center;
+    padding-bottom:5px; font-size:10px; color:#888; box-shadow:inset 0 -5px 0 rgba(0,0,0,.06);
+  }
+  .bkey{
+    position:absolute; top:0; height:62%; background:linear-gradient(#2a2a2a,#050505);
+    border-radius:0 0 5px 5px; z-index:2; display:flex; align-items:flex-end; justify-content:center;
+    padding-bottom:4px; font-size:9px; color:#aaa; border:1px solid #000;
+  }
+  .wkey.on{ background:color-mix(in srgb,var(--tier-color) 55%,#fff); }
+  .bkey.on{ background:var(--tier-color); }
+  .wkey.root{ box-shadow:inset 0 -5px 0 var(--tier-color); }
+  html.dark-mode .wkey{ border-color:#222; }
+  .hint{ font-size:11px; color:var(--brown); line-height:1.6; margin-top:4px; }
+  .hint b{ color:var(--line-dark); }
+  .kb-label-hide .wkey, .kb-label-hide .bkey{ color:transparent; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🐾 NyaSyn<small>ニャーシンセ v0.1</small></h1>
+    <button class="tbtn" id="relBtn" aria-label="余韻の長さ">余韻:ふつう</button>
+    <button class="tbtn" id="themeBtn" aria-label="ダークモード切替">🌙</button>
+  </header>
+
+  <section class="tier upper" id="tierUpper"></section>
+  <section class="tier lower" id="tierLower"></section>
+
+  <div class="hint" id="hint">
+    <b>PCキーボード</b> 上段:Q〜Pが白鍵(2・3・5・6・7・9・0が黒鍵) / 下段:Z〜/が白鍵(S・D・G・H・J・L・;が黒鍵)<br>
+    鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   ニャーシンセ v0.1
+   音声ファイルは使わず、Web Audio APIでその場で音を作る(ピアノ=倍音の足し合わせ、
+   ギター=Karplus-Strong法+歪み、フルート=サイン波+息のノイズ+ビブラート、オルガン=ドローバー方式)。
+   2段鍵盤(各段 白鍵10個)、段ごとに音色と音域を変えられる。余韻は「離した後」の消え方で表現する。
+   ============================================================ */
+
+// ---- 音の土台 ----
+let ctx = null, masterGain = null;
+function getCtx(){
+  try{
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return null;
+    if(!ctx){
+      ctx = new C();
+      initAudioGraph(ctx);
+    }
+    if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }catch(e){ return null; }
+}
+function initAudioGraph(c){
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5;
+  comp.attack.value = 0.004; comp.release.value = 0.2;
+  masterGain = c.createGain(); masterGain.gain.value = 0.8;
+  masterGain.connect(comp); comp.connect(c.destination);
+  tiers.forEach(t=>{ t.bus = null; });
+}
+
+const midiToFreq = (m)=> 440 * Math.pow(2, (m-69)/12);
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+// 共通ノイズ(息・打鍵音・弦の初期励起に使う)。1秒分を使い回す
+const noiseCache = new WeakMap();
+function getNoise(c){
+  if(noiseCache.has(c)) return noiseCache.get(c);
+  const buf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2 - 1;
+  noiseCache.set(c, buf);
+  return buf;
+}
+
+// Karplus-Strong法の弦の音(音ごとに作って使い回す)
+const ksCache = new WeakMap();
+const KS_SECONDS = 3.0;
+function pluckBuffer(c, midi){
+  let m = ksCache.get(c);
+  if(!m){ m = {}; ksCache.set(c, m); }
+  if(m[midi]) return m[midi];
+  const sr = c.sampleRate, n = Math.round(sr*KS_SECONDS);
+  const buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  const period = Math.max(2, Math.round(sr / midiToFreq(midi)));
+  for(let i=0;i<period;i++) d[i] = Math.random()*2 - 1;
+  const loss = 0.9972 + Math.min(0.0024, Math.max(0,(midi-36))*0.00004);
+  for(let i=period;i<n;i++) d[i] = 0.5*(d[i-period] + d[i-period+1]) * loss;
+  m[midi] = buf;
+  return buf;
+}
+
+// ---- 音色 ----
+// create(c, dest, midi, vel, t) は、鳴らし始めた音(ボイス)を返す: { rel:リリース用ゲイン, stopNodes:[止めるノード], tail:音が自然に終わるまでの秒数 }
+// 共通の消し方: 鍵盤を離したら rel のゲインを setTargetAtTime で0へ(時定数 relTau×余韻設定)
+const INSTRUMENTS = {
+  piano:{
+    name:'ピアノ', icon:'🎹', relTau:0.22, level:1.0,
+    create(c, dest, midi, vel, t){
+      const f = midiToFreq(midi), v = 0.3 + 0.7*vel;
+      const rel = c.createGain(); rel.connect(dest);
+      const dec = c.createGain(); dec.connect(rel);
+      // 低い音ほど長く響く。押しっぱなしの間は、この自然減衰に従う
+      const tau = Math.max(0.7, Math.min(4.0, 2.4 * Math.pow(261.63/f, 0.45)));
+      dec.gain.setValueAtTime(0, t);
+      dec.gain.linearRampToValueAtTime(1, t+0.004);
+      dec.gain.setTargetAtTime(0.0001, t+0.02, tau);
+      const parts = [[1,1.0],[2,0.5],[3,0.32],[4,0.18],[5,0.10],[6,0.06],[7,0.035],[8,0.02]];
+      const oscs = [];
+      parts.forEach(([n,a])=>{
+        const o = c.createOscillator(); o.type = 'sine';
+        o.frequency.value = f*n*(1 + 0.00028*n*n); // 弦の硬さによるわずかな倍音のずれ
+        const g = c.createGain();
+        g.gain.setValueAtTime(a*v*0.22, t);
+        g.gain.setTargetAtTime(0, t, tau/(1+0.7*(n-1))); // 高い倍音ほど早く消える
+        o.connect(g); g.connect(dec); o.start(t); oscs.push(o);
+      });
+      // 打鍵の「コツ」という音
+      const nz = c.createBufferSource(); nz.buffer = getNoise(c);
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(6000, f*4); bp.Q.value = 0.9;
+      const ng = c.createGain(); ng.gain.setValueAtTime(0.16*v, t); ng.gain.setTargetAtTime(0, t, 0.012);
+      nz.connect(bp); bp.connect(ng); ng.connect(dec); nz.start(t); oscs.push(nz);
+      return { rel, stopNodes:oscs, tail:tau*7 };
+    }
+  },
+  guitar:{
+    name:'ギター', icon:'🎸', relTau:0.28, level:0.55, fx:'dist',
+    create(c, dest, midi, vel, t){
+      const v = 0.35 + 0.65*vel;
+      const rel = c.createGain(); rel.connect(dest);
+      const g = c.createGain();
+      g.gain.setValueAtTime(v*0.9, t);
+      g.gain.setTargetAtTime(0, t + KS_SECONDS - 0.5, 0.12); // 波形の終わりでぷつっと切れないよう、少し手前から消す
+      const src = c.createBufferSource(); src.buffer = pluckBuffer(c, midi);
+      src.connect(g); g.connect(rel); src.start(t);
+      return { rel, stopNodes:[src], tail:KS_SECONDS };
+    }
+  },
+  flute:{
+    name:'フルート', icon:'🪈', relTau:0.14, level:0.55,
+    create(c, dest, midi, vel, t){
+      const f = midiToFreq(midi), v = 0.4 + 0.6*vel;
+      const rel = c.createGain(); rel.connect(dest);
+      const env = c.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(v*0.42, t+0.07);
+      env.gain.setTargetAtTime(v*0.36, t+0.07, 0.4);
+      env.connect(rel);
+      const nodes = [];
+      // 本体(基音+少しの倍音)にビブラートをかける(出だしは揺らさず、少し遅れて深くなる)
+      const lfo = c.createOscillator(); lfo.frequency.value = 5.2;
+      const lfoG = c.createGain(); lfoG.gain.setValueAtTime(0, t); lfoG.gain.linearRampToValueAtTime(7, t+0.55); // セント
+      lfo.connect(lfoG); lfo.start(t); nodes.push(lfo);
+      [[1,1],[2,0.13],[3,0.04]].forEach(([n,a])=>{
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f*n;
+        lfoG.connect(o.detune);
+        const g = c.createGain(); g.gain.value = a;
+        o.connect(g); g.connect(env); o.start(t); nodes.push(o);
+      });
+      // 息の音: 出だしに少し強め、そのあと弱く残る
+      const nz = c.createBufferSource(); nz.buffer = getNoise(c); nz.loop = true;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(7000, f*2.2); bp.Q.value = 1.2;
+      const ng = c.createGain(); ng.gain.setValueAtTime(0.22*v, t); ng.gain.setTargetAtTime(0.05*v, t, 0.09);
+      nz.connect(bp); bp.connect(ng); ng.connect(env); nz.start(t); nodes.push(nz);
+      return { rel, stopNodes:nodes, tail:0 };
+    }
+  },
+  organ:{
+    name:'オルガン', icon:'🎼', relTau:0.10, level:1.3,
+    create(c, dest, midi, vel, t){
+      const f = midiToFreq(midi), v = 0.5 + 0.5*vel;
+      const rel = c.createGain(); rel.connect(dest);
+      const env = c.createGain();
+      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(v*0.3, t+0.012);
+      env.connect(rel);
+      const nodes = [];
+      // ドローバー(倍音の足し合わせ): 下のオクターブ・基音・2倍・3倍・4倍・6倍
+      [[0.5,0.35],[1,0.8],[2,0.55],[3,0.3],[4,0.2],[6,0.08]].forEach(([n,a])=>{
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f*n;
+        const g = c.createGain(); g.gain.value = a*0.5;
+        o.connect(g); g.connect(env); o.start(t); nodes.push(o);
+      });
+      return { rel, stopNodes:nodes, tail:0 };
+    }
+  },
+};
+const INST_KEYS = ['piano','guitar','flute','organ'];
+
+// ---- 段(ティア)の状態 ----
+const tiers = [
+  { id:'upper', label:'上段', inst:'flute', oct:4, bus:null },
+  { id:'lower', label:'下段', inst:'piano', oct:3, bus:null },
+];
+const OCT_MIN = 1, OCT_MAX = 6;
+const REL_SETTINGS = [ {label:'短め', scale:0.5}, {label:'ふつう', scale:1}, {label:'長め', scale:2.2} ];
+let relIdx = 1;
+
+// 段ごとの出力回路(音色ごとの効果。ギターだけ歪み)。音色を変えたら作り直す
+function getBus(tier){
+  const c = getCtx();
+  if(!c) return null;
+  if(tier.bus && tier.bus.inst === tier.inst && tier.bus.ctx === c) return tier.bus;
+  if(tier.bus){ const old = tier.bus; setTimeout(()=>{ try{ old.out.disconnect(); }catch(e){} }, 6000); } // 鳴り終わりを待ってから切る
+  const inp = c.createGain();
+  const out = c.createGain();
+  const def = INSTRUMENTS[tier.inst];
+  if(def.fx === 'dist'){
+    const pre = c.createGain(); pre.gain.value = 2.2;
+    const sh = c.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for(let i=0;i<1024;i++){ const x = i/512 - 1; curve[i] = Math.tanh(x*5); }
+    sh.curve = curve; sh.oversample = '2x';
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.8;
+    const post = c.createGain(); post.gain.value = 0.34;
+    inp.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(post); post.connect(out);
+  }else{
+    inp.connect(out);
+  }
+  out.gain.value = 0.55 * def.level;
+  out.connect(masterGain);
+  tier.bus = { ctx:c, inst:tier.inst, input:inp, out };
+  return tier.bus;
+}
+
+// ---- 発音・消音 ----
+const voices = new Set();
+const MAX_VOICES = 28;
+function noteOn(tier, midi, vel, when){
+  const c = getCtx();
+  if(!c) return null;
+  const bus = getBus(tier);
+  if(!bus) return null;
+  const def = INSTRUMENTS[tier.inst];
+  const t = (when !== undefined ? when : c.currentTime) + 0.005;
+  let voice;
+  try{ voice = def.create(c, bus.input, midi, vel, t); }catch(e){ console.error(e); return null; }
+  voice.def = def; voice.t0 = t; voice.released = false; voice.ctx = c;
+  voices.add(voice);
+  if(voices.size > MAX_VOICES){ // 音数の上限: 古い音から順に早めに消す
+    for(const old of voices){ if(!old.released){ noteOff(old, 0.03); break; } }
+  }
+  return voice;
+}
+function noteOff(voice, tauOverride, when){
+  if(!voice || voice.released) return;
+  voice.released = true;
+  const c = voice.ctx, t = Math.max(when !== undefined ? when : c.currentTime, voice.t0);
+  const tau = tauOverride !== undefined ? tauOverride : voice.def.relTau * REL_SETTINGS[relIdx].scale;
+  voice.rel.gain.setTargetAtTime(0, t, tau);
+  const stopAt = t + tau*9 + 0.05;
+  voice.stopNodes.forEach(n=>{ try{ n.stop(stopAt); }catch(e){} });
+  setTimeout(()=>{ voices.delete(voice); try{ voice.rel.disconnect(); }catch(e){} }, (stopAt - c.currentTime)*1000 + 200);
+}
+
+// ---- 鍵盤の画面 ----
+const WHITE_OFFSETS = [0,2,4,5,7,9,11,12,14,16];          // 白鍵10個(ド〜次のオクターブのミ)の半音位置
+const BLACK_AFTER   = [[0,1],[1,3],[3,6],[4,8],[5,10],[7,13],[8,15]]; // [左の白鍵の番号, 半音位置]
+const PC_KEYS = {
+  upper:{ white:['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],
+          black:['Digit2','Digit3','Digit5','Digit6','Digit7','Digit9','Digit0'],
+          wlab:['Q','W','E','R','T','Y','U','I','O','P'], blab:['2','3','5','6','7','9','0'] },
+  lower:{ white:['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash'],
+          black:['KeyS','KeyD','KeyG','KeyH','KeyJ','KeyL','Semicolon'],
+          wlab:['Z','X','C','V','B','N','M',',','.','/'], blab:['S','D','G','H','J','L',';'] },
+};
+
+const keyEls = {};     // tier.id → [ {el, semi} ... ](画面上の全鍵)
+const pressCount = {}; // 'tier:semi' → 押している元(指・キーボード)の数
+
+function baseMidi(tier){ return 12*(tier.oct+1); } // C(oct)
+function octLabel(tier){ return `C${tier.oct}〜E${tier.oct+1}`; }
+
+function buildTier(tier){
+  const root = document.getElementById(tier.id === 'upper' ? 'tierUpper' : 'tierLower');
+  root.innerHTML = `
+    <div class="tier-head">
+      <span class="tier-name">${tier.label}</span>
+      <div class="inst-row">${INST_KEYS.map(k=>`<button class="inst-btn" data-inst="${k}">${INSTRUMENTS[k].icon} ${INSTRUMENTS[k].name}</button>`).join('')}</div>
+      <div class="oct-ctrl">
+        <button class="oct-btn" data-oct="-1" aria-label="1オクターブ下げる">🔽</button>
+        <span class="oct-label" data-role="octLabel"></span>
+        <button class="oct-btn" data-oct="1" aria-label="1オクターブ上げる">🔼</button>
+      </div>
+    </div>
+    <div class="kb" data-tier="${tier.id}"></div>`;
+  const kb = root.querySelector('.kb');
+  const pc = PC_KEYS[tier.id];
+  const list = [];
+  const W = 100/WHITE_OFFSETS.length;
+  WHITE_OFFSETS.forEach((semi,i)=>{
+    const el = document.createElement('div');
+    el.className = 'wkey' + (i===0 || i===7 ? ' root' : '');
+    el.style.left = (i*W)+'%'; el.style.width = W+'%';
+    el.dataset.semi = semi; el.textContent = pc.wlab[i];
+    kb.appendChild(el); list.push({el, semi});
+  });
+  const BW = W*0.62;
+  BLACK_AFTER.forEach(([wi,semi],j)=>{
+    const el = document.createElement('div');
+    el.className = 'bkey';
+    el.style.left = ((wi+1)*W - BW/2)+'%'; el.style.width = BW+'%';
+    el.dataset.semi = semi; el.textContent = pc.blab[j];
+    kb.appendChild(el); list.push({el, semi});
+  });
+  keyEls[tier.id] = list;
+  // 音色・音域ボタン
+  root.querySelectorAll('.inst-btn').forEach(b=> b.addEventListener('click', ()=> setInstrument(tier, b.dataset.inst)));
+  root.querySelectorAll('.oct-btn').forEach(b=> b.addEventListener('click', ()=> setOctave(tier, tier.oct + Number(b.dataset.oct))));
+  setupPointer(kb, tier);
+  refreshTier(tier);
+}
+function refreshTier(tier){
+  const root = document.getElementById(tier.id === 'upper' ? 'tierUpper' : 'tierLower');
+  root.querySelectorAll('.inst-btn').forEach(b=> b.classList.toggle('on', b.dataset.inst === tier.inst));
+  root.querySelector('[data-role="octLabel"]').textContent = octLabel(tier);
+  root.querySelector('[data-oct="-1"]').disabled = tier.oct <= OCT_MIN;
+  root.querySelector('[data-oct="1"]').disabled = tier.oct >= OCT_MAX;
+}
+function setInstrument(tier, key){
+  if(!INSTRUMENTS[key]) return;
+  tier.inst = key; refreshTier(tier); saveSettings();
+}
+function setOctave(tier, o){
+  tier.oct = Math.max(OCT_MIN, Math.min(OCT_MAX, o)); refreshTier(tier); saveSettings();
+}
+
+// 鍵の見た目(複数の指・キーボードから同じ鍵が押されても、全部離れるまで押した状態にする)
+function pressVisual(tier, semi, on){
+  const k = tier.id+':'+semi;
+  pressCount[k] = Math.max(0, (pressCount[k]||0) + (on?1:-1));
+  const item = keyEls[tier.id].find(x=> x.semi === semi);
+  if(item) item.el.classList.toggle('on', pressCount[k] > 0);
+}
+
+// ---- タッチ・マウス: 複数の指、押したまま動かすとグリッサンド ----
+const pointers = {}; // pointerId → { tier, semi, voice }
+function keyFromPoint(kbEl, x, y){
+  const el = document.elementFromPoint(x, y);
+  if(!el || !kbEl.contains(el)) return null;
+  const k = el.closest('.wkey, .bkey');
+  return k && kbEl.contains(k) ? k : null;
+}
+function velFromEvent(keyEl, e){
+  const r = keyEl.getBoundingClientRect();
+  const rel = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))); // 鍵の下の方を押すほど強く
+  return 0.5 + 0.5*rel;
+}
+function startNote(tier, semi, vel){
+  const voice = noteOn(tier, baseMidi(tier) + semi, vel);
+  pressVisual(tier, semi, true);
+  return voice;
+}
+function stopNote(tier, semi, voice){
+  noteOff(voice);
+  pressVisual(tier, semi, false);
+}
+function setupPointer(kbEl, tier){
+  kbEl.addEventListener('pointerdown', (e)=>{
+    getCtx();
+    const k = keyFromPoint(kbEl, e.clientX, e.clientY);
+    if(!k) return;
+    e.preventDefault();
+    const semi = Number(k.dataset.semi);
+    pointers[e.pointerId] = { tier, semi, voice:startNote(tier, semi, velFromEvent(k, e)) };
+    try{ kbEl.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  kbEl.addEventListener('pointermove', (e)=>{
+    const p = pointers[e.pointerId];
+    if(!p) return;
+    const k = keyFromPoint(kbEl, e.clientX, e.clientY);
+    if(!k) return;
+    const semi = Number(k.dataset.semi);
+    if(semi === p.semi) return;
+    stopNote(p.tier, p.semi, p.voice);
+    p.semi = semi; p.voice = startNote(p.tier, semi, velFromEvent(k, e));
+  });
+  const end = (e)=>{
+    const p = pointers[e.pointerId];
+    if(!p) return;
+    stopNote(p.tier, p.semi, p.voice);
+    delete pointers[e.pointerId];
+  };
+  kbEl.addEventListener('pointerup', end);
+  kbEl.addEventListener('pointercancel', end);
+}
+
+// ---- PCキーボード ----
+const keyHeld = {}; // e.code → { tier, semi, voice }
+const CODE_MAP = {}; // e.code → { tier, semi }
+tiers.forEach(tier=>{
+  const pc = PC_KEYS[tier.id];
+  pc.white.forEach((code,i)=>{ CODE_MAP[code] = { tier, semi:WHITE_OFFSETS[i] }; });
+  pc.black.forEach((code,j)=>{ CODE_MAP[code] = { tier, semi:BLACK_AFTER[j][1] }; });
+});
+window.addEventListener('keydown', (e)=>{
+  if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = CODE_MAP[e.code];
+  if(!m || keyHeld[e.code]) return;
+  e.preventDefault();
+  getCtx();
+  keyHeld[e.code] = { tier:m.tier, semi:m.semi, voice:startNote(m.tier, m.semi, 0.8) };
+});
+window.addEventListener('keyup', (e)=>{
+  const h = keyHeld[e.code];
+  if(!h) return;
+  stopNote(h.tier, h.semi, h.voice);
+  delete keyHeld[e.code];
+});
+// 画面が見えなくなった時などに、押しっぱなしの音が残らないようにする
+function releaseAll(){
+  Object.keys(pointers).forEach(id=>{ const p = pointers[id]; stopNote(p.tier, p.semi, p.voice); delete pointers[id]; });
+  Object.keys(keyHeld).forEach(code=>{ const h = keyHeld[code]; stopNote(h.tier, h.semi, h.voice); delete keyHeld[code]; });
+}
+window.addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseAll(); });
+
+// ---- 余韻・テーマ・設定の保存 ----
+const relBtn = document.getElementById('relBtn');
+function refreshRel(){ relBtn.textContent = '余韻:' + REL_SETTINGS[relIdx].label; }
+relBtn.addEventListener('click', ()=>{ relIdx = (relIdx+1) % REL_SETTINGS.length; refreshRel(); saveSettings(); });
+
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(dark){
+  document.documentElement.classList.toggle('dark-mode', dark);
+  themeBtn.textContent = dark ? '☀️' : '🌙';
+}
+themeBtn.addEventListener('click', ()=>{
+  const dark = !document.documentElement.classList.contains('dark-mode');
+  applyTheme(dark);
+  try{ localStorage.setItem('takeshi_theme', dark ? 'dark' : 'light'); }catch(e){}
+});
+
+function saveSettings(){
+  try{
+    localStorage.setItem('nyasynth_v01', JSON.stringify({
+      tiers: tiers.map(t=>({ id:t.id, inst:t.inst, oct:t.oct })), relIdx
+    }));
+  }catch(e){}
+}
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem('nyasynth_v01') || 'null');
+    if(!s) return;
+    (s.tiers||[]).forEach(st=>{
+      const t = tiers.find(x=>x.id===st.id);
+      if(t && INSTRUMENTS[st.inst]) t.inst = st.inst;
+      if(t && Number.isInteger(st.oct)) t.oct = Math.max(OCT_MIN, Math.min(OCT_MAX, st.oct));
+    });
+    if(Number.isInteger(s.relIdx) && REL_SETTINGS[s.relIdx]) relIdx = s.relIdx;
+  }catch(e){}
+}
+
+// ---- アプリ化(PWA) ----
+// iOS 17以降: マナーモードでも再生音が出るようにする(非対応の端末では何も起きない)
+try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+// オフラインでも動くよう、Service Workerを登録する(http/https のときだけ。ファイルを直接開いた時は登録しない)
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(e=> console.warn('Service Worker登録に失敗:', e)); });
+}
+
+// ---- 起動 ----
+(function init(){
+  let dark = false;
+  try{ dark = localStorage.getItem('takeshi_theme') === 'dark'; }catch(e){}
+  applyTheme(dark);
+  loadSettings();
+  tiers.forEach(buildTier);
+  refreshRel();
+  // タッチ端末ではキー表示(文字)を隠す
+  if(window.matchMedia && matchMedia('(hover: none)').matches){
+    document.querySelectorAll('.kb').forEach(k=>k.classList.add('kb-label-hide'));
+    const h = document.getElementById('hint');
+    h.innerHTML = '鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>押したまま指を動かすと、グリッサンドになります。段ごとに音色と音域を変えられます。';
+  }
+})();
+
+// テスト用(通常の操作には影響しない)
+window.__nyasynth = { INSTRUMENTS, INST_KEYS, tiers, noteOn, noteOff, getCtx, REL_SETTINGS, pluckBuffer };
+</script>
+</body>
+</html>
