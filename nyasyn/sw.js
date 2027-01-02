@@ -1,6 +1,10 @@
 /* NyaSyn Service Worker — 一度開けば、オフラインでも動くようにする。
-   アプリを更新したら、下のCACHE_VERSIONを必ず上げること(上げないと、古い版が使われ続ける)。 */
-const CACHE_VERSION = 'nyasyn-v0.3.0';
+   更新の手順(ニャーベル方式):
+   1) index.html の <meta name="nyasyn-build"> と、nyasyn-version.json の build と、下の BUILD を、同じ新しい番号にそろえる(年月日.連番 例 20270102.02)
+   2) 公開する。アプリを開くと「新しいバージョンがあります」が出て、「更新する」を押したときだけ切り替わる
+   (この sw.js は自動では切り替わらない。画面から SKIP_WAITING が届いたときだけ切り替える) */
+const BUILD = '20270102.02';
+const CACHE_VERSION = 'nyasyn-' + BUILD;
 const PRECACHE = [
   './',
   './index.html',
@@ -12,7 +16,12 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (event)=>{
-  event.waitUntil(caches.open(CACHE_VERSION).then(c=> c.addAll(PRECACHE)).then(()=> self.skipWaiting()));
+  // skipWaiting はここでは呼ばない(利用者が「更新する」を押すまで、いまの版のまま)
+  event.waitUntil(caches.open(CACHE_VERSION).then(c=> c.addAll(PRECACHE.map(u=> new Request(u, { cache:'reload' })))));
+});
+
+self.addEventListener('message', (event)=>{
+  if(event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event)=>{
@@ -23,12 +32,13 @@ self.addEventListener('activate', (event)=>{
   );
 });
 
-// キャッシュ優先(オフラインで即起動)。無いものだけネットワークから取って保存する
+// キャッシュ優先(オフラインで即起動)。バージョン確認用の nyasyn-version.json だけは、常にネットワークから取る
 self.addEventListener('fetch', (event)=>{
   const req = event.request;
   if(req.method !== 'GET') return;
   const url = new URL(req.url);
   if(url.origin !== self.location.origin) return; // 外部のものには触らない
+  if(url.pathname.endsWith('/nyasyn-version.json')) return; // キャッシュしない
   event.respondWith(
     caches.match(req, { ignoreSearch:true }).then(hit=>{
       if(hit) return hit;

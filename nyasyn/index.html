@@ -2,13 +2,14 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="nyasyn-build" content="20270102.02">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>NyaSyn</title>
-<meta name="description" content="NyaSyn(ニャーシンセ) — 2段鍵盤で、ピアノ・ギター・フルート・オルガンを弾けるシンセ。">
+<title>NyaSyns</title>
+<meta name="description" content="NyaSyns(ニャーシンセ) — 2段鍵盤で、ピアノ・ギター・フルート・オルガンを弾けるシンセ。">
 <meta name="theme-color" content="#8B6F47">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NyaSyn">
+<meta name="apple-mobile-web-app-title" content="NyaSyns">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -34,13 +35,86 @@
     max-width:760px; margin:0 auto; padding:10px 12px calc(14px + env(safe-area-inset-bottom));
     height:100vh; height:100dvh; display:flex; flex-direction:column;
   }
-  header{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-  h1{ font-size:20px; margin:0; flex:1; line-height:1.15; min-width:0; white-space:nowrap; }
-  @media (max-width:360px){ h1{ font-size:17px; } .tbtn{ padding:6px 7px; font-size:12px; } header{ gap:5px; } }
-  h1 small{ display:block; font-size:11px; font-weight:normal; color:var(--brown); margin-top:1px; white-space:nowrap; }
+  /* ヘッダー(ニャープレイ風): 猫(ゲームセンターへのリンク) + 名前 + 小さなアイコンボタン */
+  :root{ --cat-body:#EAD2B3; --cat-accent:#F6E4B9; --cat-eye:#6B5138; --cat-line:#8A6848; }
+  html.dark-mode{ --cat-body:#6F4526; --cat-accent:#9B6A34; --cat-eye:#120D09; --cat-line:#2E1B10; }
+  header{ display:flex; align-items:center; gap:6px; margin-bottom:8px; min-height:44px; }
+  .brand-wrap{ display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+  .brand-cat{ width:30px; height:36px; flex:none; display:inline-flex; }
+  .brand-cat svg{ width:100%; height:100%; }
+  .brand-text{ display:flex; flex-direction:column; line-height:1.1; min-width:0; }
+  .brand-sub{ font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:10px; color:var(--brown); letter-spacing:.06em; }
+  .brand-name{ font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif; font-size:19px; font-weight:700; letter-spacing:.04em; color:var(--green-deep,#5C7A42); white-space:nowrap; }
+  html.dark-mode .brand-name{ color:var(--gold); }
+  .iconbtn{ width:44px; height:44px; flex:0 0 44px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:19px; line-height:1; background:transparent; color:var(--line-dark); border:2px solid var(--brown); border-radius:12px; cursor:pointer; font-family:inherit; }
+  .iconbtn svg{ width:22px; height:22px; }
+  .iconbtn:active{ background:var(--cream-deep); }
+  .iconbtn.on{ background:var(--gold); color:#3a2e20; border-color:var(--gold); }
+  .chord-chip{ flex-shrink:0; }
+  .brand-text .chord-chip{ padding:0 6px; margin-top:2px; border-width:1.5px; border-radius:8px; width:max-content; }
+  .brand-text .cc-now{ font-size:13px; } .brand-text .cc-next{ font-size:10px; }
+  @media (min-width:600px){ .brand-cat{ width:34px; height:40px; } .brand-name{ font-size:21px; } }
+  @media (max-width:599px){ .brand-sub{ display:none; } .brand-name{ font-size:18px; } }
+  @media (max-width:359px){ header{ gap:3px; } .brand-wrap{ gap:5px; } .brand-cat{ width:24px; height:30px; } .brand-name{ font-size:16px; } .iconbtn{ width:36px; height:36px; flex-basis:36px; font-size:16px; border-radius:10px; } .iconbtn svg{ width:18px; height:18px; } }
+  .util-btn{ font-family:inherit; font-size:11px; background:var(--brown); color:#fff; border:none; border-radius:10px; padding:5px 4px; cursor:pointer; box-shadow:0 2px 0 #6B5236; white-space:nowrap; }
+  .util-btn:active{ transform:translateY(2px); box-shadow:none; }
+  .update-banner{ display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--gold); color:#3a2e20; border-radius:10px; padding:5px 6px 5px 12px; margin-bottom:6px; font-size:13px; font-weight:bold; }
+  .update-banner .util-btn{ flex:0 0 auto; padding:5px 14px; background:var(--brown); color:#fff; }
+  .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); max-width:88vw; background:#3a2c20; color:#fff; padding:9px 16px; border-radius:18px; font-size:13px; z-index:60; box-shadow:0 3px 10px #0005; }
+  .tbtn.primary{ background:var(--gold); color:#3a2e20; border-color:var(--brown); font-weight:bold; }
+  .tbtn:disabled{ opacity:.55; cursor:default; }
+  .upd-box{ border-top:1px dashed var(--brown); margin-top:8px; padding-top:6px; font-size:12px; }
+  .upd-box .upd-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .upd-status{ min-height:16px; margin-top:4px; color:var(--brown); }
+  .util-btn:active{ transform:translateY(2px); box-shadow:none; }
+  body[data-role="keys"] #playBtn, body[data-role="acc"] #playBtn{ display:none !important; }
+  h1{ font-size:17px; margin:0; line-height:1.15; min-width:0; white-space:nowrap; color:var(--green-deep,#5C7A42); }
+  @media (max-width:360px){ .tbtn{ padding:6px 7px; font-size:12px; } }
   .tbtn{
     border:2px solid var(--brown); background:var(--card-bg); color:var(--line-dark);
     border-radius:10px; padding:6px 10px; font-size:13px; font-weight:bold; cursor:pointer;
+  }
+  [hidden]{ display:none !important; }
+  .drumset{ flex:1 1 0; min-height:72px; max-height:240px; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:repeat(3,1fr); gap:5px; touch-action:none; }
+  .pad{ border:2px solid var(--tier-color); border-radius:14px; background:color-mix(in srgb,var(--tier-color) 14%,var(--tile-bg)); color:var(--line-dark); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:bold; line-height:1.2; text-align:center; padding:2px; user-select:none; min-width:0; }
+  .pad{ overflow:hidden; }
+  .tier:has(.drumset:not([hidden])){ flex-grow:1.7; }
+  .pad small{ font-size:10px; font-weight:normal; opacity:.6; }
+  .pad.p-cym{ border-radius:50%/60%; }
+  .pad.p-kick{ font-size:15px; background:color-mix(in srgb,var(--tier-color) 30%,var(--tile-bg)); }
+  .pad.on{ background:var(--tier-color); color:#fff; transform:scale(.96); }
+  .drumset.kb-label-hide .pad small{ display:none; }
+  .acc-panel{ display:none; flex:1 1 0; min-height:0; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:var(--card-bg); border:3px solid var(--gold); border-radius:14px; padding:10px; margin-bottom:10px; text-align:center; }
+  body[data-role="acc"] .acc-panel{ display:flex; }
+  body[data-role="acc"] .tier, body[data-role="acc"] .hint{ display:none; }
+  body[data-role="keys"] #playBtn, body[data-role="keys"] #chordChip, body[data-role="acc"] #playBtn, body[data-role="acc"] #chordChip{ display:none !important; }
+  body[data-role="keys"] .acc-sections{ display:none; }
+  body:not([data-role="solo"]) .solo-only{ display:none; }
+  .ap-chord{ font-size:min(28vw,34vh,120px); font-weight:bold; line-height:1; }
+  .ap-next{ font-size:18px; color:var(--brown); font-weight:bold; min-height:22px; }
+  .ap-beats{ display:flex; gap:12px; }
+  .ap-beats i{ width:34px; height:34px; border-radius:50%; border:3px solid var(--brown); background:var(--tile-bg); display:block; }
+  .ap-beats i.lit{ background:var(--gold); }
+  .ap-beats i.lit.first{ background:#c0392b; border-color:#c0392b; }
+  .ap-bars{ display:flex; gap:5px; flex-wrap:wrap; justify-content:center; }
+  .ap-bars i{ width:18px; height:8px; border-radius:4px; background:var(--cream-deep); display:block; }
+  .ap-bars i.cur{ background:var(--gold); }
+  .ap-ctrl{ display:flex; align-items:center; gap:12px; font-weight:bold; font-size:18px; }
+  .ap-ctrl .tbtn{ width:48px; height:42px; font-size:20px; padding:0; }
+  .ap-play{ border:3px solid var(--brown); background:var(--gold); color:#3a2e20; border-radius:16px; font-size:22px; font-weight:bold; padding:12px 36px; cursor:pointer; }
+  .ap-play.on{ background:#c0392b; color:#fff; border-color:#c0392b; }
+  .ap-info{ font-size:12px; color:var(--brown); }
+  .role-btns{ display:grid; gap:10px; margin:12px 0 4px; }
+  .role-btn{ border:3px solid var(--brown); background:var(--tile-bg); color:var(--line-dark); border-radius:14px; padding:12px 10px; font-size:17px; font-weight:bold; cursor:pointer; line-height:1.4; }
+  .role-btn small{ display:block; font-size:12px; font-weight:normal; color:var(--brown); }
+  .role-btn.on{ background:var(--gold); border-color:var(--brown); }
+  .seg{ display:flex; gap:6px; }
+  .seg .tbtn{ flex:1; padding:7px 2px; font-size:12px; }
+  .seg .tbtn.on{ background:var(--gold); color:#3a2e20; }
+  @media (orientation:landscape) and (max-height:560px){
+    .acc-panel{ display:none; flex-direction:row; flex-wrap:wrap; gap:6px 18px; margin-bottom:4px; padding:4px 8px; border-width:2px; }
+    body[data-role="acc"] .acc-panel{ display:flex; }
+    .ap-chord{ font-size:min(22vw,40vh,96px); } .ap-next{ font-size:14px; min-height:0; } .ap-beats i{ width:24px; height:24px; } .ap-play{ padding:6px 20px; font-size:17px; } .ap-ctrl .tbtn{ height:32px; width:40px; }
   }
   .tier{
     display:flex; flex-direction:column; flex:1 1 0; min-height:0; max-height:330px;
@@ -86,15 +160,16 @@
   .hint b{ color:var(--line-dark); }
   @media (orientation:landscape) and (max-height:560px){
     .app{ max-width:none; padding:4px 10px calc(4px + env(safe-area-inset-bottom)); padding-left:calc(10px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); }
-    header{ margin-bottom:4px; gap:6px; }
-    h1{ font-size:16px; } h1 small{ display:inline; margin-left:6px; }
+    header{ margin-bottom:4px; min-height:36px; gap:5px; }
+    .brand-cat{ width:22px; height:27px; } .brand-name{ font-size:16px; } .iconbtn{ width:36px; height:36px; flex-basis:36px; font-size:16px; border-radius:10px; } .iconbtn svg{ width:18px; height:18px; }
     .tbtn{ padding:3px 9px; font-size:12px; border-radius:8px; }
     .tier{ padding:4px 8px 6px; margin-bottom:4px; border-width:2px; max-height:none; }
     .tier-head{ flex-wrap:nowrap; margin-bottom:4px; gap:6px; }
     .inst-pick{ padding:3px 8px; font-size:12px; border-radius:8px; }
     .oct-btn{ width:30px; height:26px; font-size:12px; }
     .oct-label{ min-width:64px; font-size:12px; }
-    .kb{ max-height:none; min-height:40px; }
+    .kb, .drumset{ max-height:none; min-height:40px; }
+    .pad{ font-size:10px; line-height:1; border-width:1.5px; border-radius:9px; } .pad small{ display:none; } .drumset{ gap:3px; }
     .hint{ display:none; }
   }
   .kb-label-hide .wkey, .kb-label-hide .bkey{ color:transparent; }
@@ -126,6 +201,16 @@
   .set-row select{ font-size:14px; padding:6px; border:2px solid var(--brown); border-radius:8px; background:var(--tile-bg); color:var(--line-dark); max-width:62%; }
   .set-row input[type=range]{ flex:1; max-width:62%; accent-color:var(--gold); }
   .set-modal .row{ position:sticky; bottom:-1px; background:var(--card-bg); padding:8px 0 2px; margin-top:8px; justify-content:center; }
+  .set-sub{ font-size:11px; color:var(--brown); margin:8px 0 2px; }
+  .grid-wrap{ display:grid; gap:3px; align-items:center; margin:2px 0 6px; }
+  .grid-wrap .gh{ font-size:10px; text-align:center; color:var(--brown); }
+  .grid-wrap .gl{ font-size:11px; font-weight:bold; text-align:center; color:var(--brown); }
+  .gc{ height:30px; padding:0; border:2px solid var(--cream-deep); border-radius:6px; background:var(--tile-bg); cursor:pointer; }
+  .gc.on{ background:var(--gold); border-color:var(--brown); }
+  .gc.beat{ border-color:var(--brown); }
+  .gc.cur{ outline:3px solid #c0392b; outline-offset:-1px; }
+  .grid-wrap .gh.cur{ color:#c0392b; font-weight:bold; }
+  .grid-tools{ display:flex; gap:8px; justify-content:center; margin:2px 0 4px; flex-wrap:wrap; }
   .set-preview{ font-size:12px; color:var(--brown); margin:-2px 0 4px; word-break:break-all; }
   /* 音色を選ぶ画面 */
   .pick-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 4px; }
@@ -163,42 +248,106 @@
 </head>
 <body>
 <div class="app">
+  <div class="update-banner" id="updateBanner" hidden aria-live="polite"><span id="updateBannerText">新しいバージョンがあります</span><button class="util-btn" id="updateBtn" type="button">更新する</button></div>
   <header>
-    <h1>🐾 NyaSyn<small>ニャーシンセ v0.3</small></h1>
-    <div class="chord-chip" id="chordChip" hidden><span class="cc-now" id="ccNow"></span><span class="cc-next" id="ccNext"></span></div>
-    <button class="tbtn icon" id="playBtn" aria-label="伴奏を始める">▶</button>
-    <button class="tbtn icon" id="setBtn" aria-label="設定(伴奏・余韻・画面)">⚙</button>
-    <button class="tbtn icon" id="infoBtn" aria-label="このアプリについて(QRコード)">ⓘ</button>
+    <div class="brand-wrap">
+      <a class="brand-cat" href="https://takeshiuchimi.github.io/nya/index.html" target="_blank" rel="noopener noreferrer" aria-label="ニャーズゲームセンターを開く">
+        <svg role="img" aria-label="ニャーズ" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="88" rx="30" ry="26" fill="var(--cat-body)"/><path d="M22 92 Q10 100 16 112 Q24 116 28 104 Z" fill="var(--cat-body)"/>
+          <path d="M20 22 L34 46 L14 46 Z" fill="var(--cat-body)"/><path d="M80 22 L86 46 L66 46 Z" fill="var(--cat-body)"/>
+          <path d="M20 22 L30 34 L18 38 Z" fill="var(--cat-accent)"/><path d="M80 22 L82 38 L70 34 Z" fill="var(--cat-accent)"/>
+          <circle cx="50" cy="52" r="30" fill="var(--cat-body)"/><circle cx="39" cy="50" r="3.4" fill="var(--cat-eye)"/><circle cx="61" cy="50" r="3.4" fill="var(--cat-eye)"/>
+          <path d="M45 60 Q50 64 55 60" fill="none" stroke="var(--cat-line)" stroke-linecap="round" stroke-width="2.2"/>
+          <g stroke="var(--cat-line)" stroke-width="1.4"><line x1="18" y1="55" x2="34" y2="57"/><line x1="18" y1="61" x2="34" y2="61"/><line x1="82" y1="55" x2="66" y2="57"/><line x1="82" y1="61" x2="66" y2="61"/></g>
+        </svg>
+      </a>
+      <div class="brand-text">
+        <span class="brand-sub">TakeshiUchimiProject</span>
+        <span class="brand-name">NyaSyns</span>
+        <div class="chord-chip" id="chordChip" hidden><span class="cc-now" id="ccNow"></span><span class="cc-next" id="ccNext"></span></div>
+      </div>
+    </div>
+    <button class="iconbtn" id="playBtn" type="button" aria-label="伴奏を始める">▶</button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="ダークモード切替">🌙</button>
+    <button class="iconbtn" id="setBtn" type="button" aria-label="設定(役割・伴奏・余韻)" title="設定">⚙</button>
+    <button class="iconbtn" id="infoBtn" type="button" aria-label="メニュー(QR・インストール・更新)" title="メニュー"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
   </header>
 
   <section class="tier upper" id="tierUpper"></section>
   <section class="tier lower" id="tierLower"></section>
+  <section class="acc-panel" id="accPanel" aria-label="伴奏担当の画面">
+    <div class="ap-chord" id="apNow">–</div>
+    <div class="ap-next" id="apNext"></div>
+    <div class="ap-beats" id="apBeats"></div>
+    <div class="ap-bars" id="apBars"></div>
+    <div class="ap-ctrl"><button class="tbtn" id="apBpmDown" aria-label="テンポを下げる">−</button><span>♩=<span id="apBpm">100</span></span><button class="tbtn" id="apBpmUp" aria-label="テンポを上げる">＋</button></div>
+    <button class="ap-play" id="apPlay">▶ はじめる</button>
+    <div class="ap-info" id="apInfo"></div>
+  </section>
 
   <div class="hint" id="hint">
     <b>つながる2段鍵盤</b> 下段がド〜ミ、上段がファ〜シ。下段の右端のミの隣が、上段の左端のファです。<br>
     <b>PCキーボード</b> 上段:Q〜[が白鍵(2・3・4・6・7・9・0・-が黒鍵) / 下段:Z〜/が白鍵(S・D・G・H・J・L・;が黒鍵)<br>
     鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>
-    <b>ドラム・打楽器</b> 鍵の名前の音が鳴ります(離しても音は自然に消えます)。<br>
-    <b>自動伴奏</b> ヘッダーの ▶ で始まり、⚙ でキー・コード進行・弾き方・テンポを変えられます。金色の鍵が、いまのコードの音です。
+    <b>ドラム</b> 選ぶと、その段がドラムセットのパッドになります(同じ位置のキーでも叩けます)。<br>
+    <b>自動伴奏</b> ヘッダーの ▶ で始まり(コード・ベース・ドラム)、⚙ でキー・コード進行・弾き方・テンポなどを変えられます。金色の鍵が、いまのコードの音です。
   </div>
 </div>
 
 
+<div class="modal-back" id="installGuide" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+  <div class="modal">
+    <h2 id="installGuideTitle">NyaSynsをホーム画面へ</h2>
+    <p id="installGuideText" style="font-size:14px;line-height:1.7;text-align:left"></p>
+    <div class="row"><button class="tbtn" id="installGuideClose">閉じる</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal-back" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+  <div class="modal">
+    <h2 id="roleTitle">どの役割で使いますか?</h2>
+    <div class="sub">あとから ⚙ 設定でも変えられます</div>
+    <div class="role-btns">
+      <button class="role-btn" data-role-pick="keys">🎹 鍵盤担当<small>鍵盤・ドラムを自分で演奏します</small></button>
+      <button class="role-btn" data-role-pick="acc">🎼 伴奏担当<small>コード・ベース・ドラムを自動で鳴らします</small></button>
+      <button class="role-btn" data-role-pick="solo">🙂 ひとり用<small>ぜんぶ入り(鍵盤と自動伴奏)</small></button>
+    </div>
+  </div>
+</div>
 <div class="modal-back" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="modal set-modal">
     <h2 id="setTitle">設定</h2>
-    <div class="set-sec">自動伴奏(ヘッダーの ▶ で始まります)</div>
+    <div class="set-sec">役割</div>
+    <div class="seg" id="roleSeg"><button class="tbtn" data-role-pick="keys">🎹 鍵盤</button><button class="tbtn" data-role-pick="acc">🎼 伴奏</button><button class="tbtn" data-role-pick="solo">🙂 ひとり</button></div>
+    <div class="acc-sections">
+    <div class="set-sec">コード伴奏(▶ で始まります)</div>
     <label class="set-row"><span>キー</span><select id="accKey"></select></label>
     <label class="set-row"><span>コード進行</span><select id="accProg"></select></label>
     <div class="set-preview" id="accPreview"></div>
     <label class="set-row"><span>弾き方</span><select id="accPat"></select></label>
     <label class="set-row"><span>拍子</span><select id="accTs"></select></label>
+    <div class="set-sub">弾き方のマス(押すとON/OFF。次の小節から変わります)</div>
+    <div class="grid-wrap" id="patGrid"></div>
+    <div class="grid-tools"><button class="tbtn" id="gridRand">🎲 ランダムに作る</button><button class="tbtn" id="gridClear">全部消す</button></div>
+    <label class="set-row"><span>音の長さ(マス)</span><select id="gridLen"><option value="1">1(短い)</option><option value="2">2(ふつう)</option><option value="3">3</option><option value="4">4(長い)</option></select></label>
     <label class="set-row"><span>テンポ <b id="bpmVal"></b></span><input type="range" id="accBpm" min="60" max="180" step="1"></label>
     <label class="set-row"><span>伴奏の音色</span><select id="accInst"></select></label>
     <label class="set-row"><span>伴奏の音量</span><input type="range" id="accVol" min="0" max="100" step="1"></label>
+    <div class="set-sec">ベース(自動)</div>
+    <label class="set-row"><span>弾き方</span><select id="accBass"></select></label>
+    <label class="set-row"><span>音色</span><select id="accBassInst"></select></label>
+    <label class="set-row"><span>音量</span><input type="range" id="accBassVol" min="0" max="100" step="1"></label>
+    <div class="set-sec">ドラム(自動)</div>
+    <label class="set-row"><span>リズム</span><select id="accDrum"></select></label>
+    <div class="set-sub">ドラムのマス(押すとON/OFF。次の小節から変わります)</div>
+    <div class="grid-wrap" id="drumGrid"></div>
+    <div class="grid-tools"><button class="tbtn" id="drumRand">🎲 ランダムに作る</button><button class="tbtn" id="drumClear">全部消す</button></div>
+    <label class="set-row"><span>音量</span><input type="range" id="accDrumVol" min="0" max="100" step="1"></label>
+    </div>
     <div class="set-sec">全体</div>
+    <label class="set-row solo-only"><span>コードの音を鍵盤で光らせる</span><input type="checkbox" id="hiliteChk"></label>
+    <label class="set-row"><span>エレキギターの音</span><select id="guitarToneSel"></select></label>
     <div class="set-row"><span>余韻の長さ</span><button class="tbtn" id="relBtn" aria-label="余韻の長さ">余韻:ふつう</button></div>
-    <div class="set-row"><span>画面の明るさ</span><button class="tbtn" id="themeBtn" aria-label="ダークモード切替">🌙</button></div>
     <div class="row"><button class="tbtn" id="setClose">閉じる</button></div>
   </div>
 </div>
@@ -211,20 +360,21 @@
 </div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="modal">
-    <h2 id="infoTitle">🐾 NyaSyn(ニャーシンセ)</h2>
+    <h2 id="infoTitle">🐾 NyaSyns(ニャーシンセ)</h2>
     <div class="sub">スマホで読み取ると、このアプリが開きます</div>
-    <div class="qr-box"><svg viewBox="0 0 37 37" class="qr-svg" shape-rendering="crispEdges" role="img" aria-label="NyaSynのQRコード"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M4 4.5h7m3 0h2m1 0h1m1 0h1m2 0h2m2 0h7m-29 1h1m5 0h1m4 0h2m2 0h1m2 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h4m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m4 0h3m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h5m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m3 0h2m2 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h4m2 0h4m-19 1h1m2 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-22 1h4m3 0h3m4 0h3m1 0h1m1 0h1m2 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m3 0h1m2 0h1m3 0h5m-28 1h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h2m2 0h2m-27 1h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h4m2 0h1m1 0h2m-28 1h1m1 0h3m5 0h2m6 0h3m-22 1h2m2 0h4m8 0h3m1 0h1m4 0h4m-25 1h1m3 0h3m2 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-28 1h1m1 0h3m1 0h4m3 0h3m1 0h1m2 0h2m5 0h1m-27 1h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h1m-29 1h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m6 0h1m2 0h2m2 0h2m-27 1h4m1 0h1m5 0h1m3 0h2m3 0h2m3 0h2m-29 1h1m1 0h1m3 0h1m1 0h3m3 0h3m2 0h6m1 0h1m-19 1h1m1 0h1m1 0h2m3 0h1m1 0h2m3 0h1m1 0h3m-29 1h7m4 0h4m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h6m2 0h1m3 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m3 0h5m1 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h2m1 0h6m-28 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m6 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m2 0h2m1 0h1m1 0h2m2 0h1m3 0h1m-28 1h7m1 0h2m3 0h3m1 0h1m2 0h2m1 0h2m2 0h1"/></svg></div>
+    <div class="qr-box"><svg viewBox="0 0 37 37" class="qr-svg" shape-rendering="crispEdges" role="img" aria-label="NyaSynsのQRコード"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M4 4.5h7m3 0h2m1 0h1m1 0h1m2 0h2m2 0h7m-29 1h1m5 0h1m4 0h2m2 0h1m2 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h4m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m4 0h3m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h5m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m3 0h2m2 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h4m2 0h4m-19 1h1m2 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-22 1h4m3 0h3m4 0h3m1 0h1m1 0h1m2 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m3 0h1m2 0h1m3 0h5m-28 1h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h2m2 0h2m-27 1h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h4m2 0h1m1 0h2m-28 1h1m1 0h3m5 0h2m6 0h3m-22 1h2m2 0h4m8 0h3m1 0h1m4 0h4m-25 1h1m3 0h3m2 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-28 1h1m1 0h3m1 0h4m3 0h3m1 0h1m2 0h2m5 0h1m-27 1h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h1m-29 1h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m6 0h1m2 0h2m2 0h2m-27 1h4m1 0h1m5 0h1m3 0h2m3 0h2m3 0h2m-29 1h1m1 0h1m3 0h1m1 0h3m3 0h3m2 0h6m1 0h1m-19 1h1m1 0h1m1 0h2m3 0h1m1 0h2m3 0h1m1 0h3m-29 1h7m4 0h4m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h6m2 0h1m3 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m3 0h5m1 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h2m1 0h6m-28 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m6 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m2 0h2m1 0h1m1 0h2m2 0h1m3 0h1m-28 1h7m1 0h2m3 0h3m1 0h1m2 0h2m1 0h2m2 0h1"/></svg></div>
     <div class="qr-url" id="qrUrl">https://takeshiuchimi.github.io/nyasyn/</div>
     <div class="row">
       <button class="tbtn" id="copyBtn">URLをコピー</button>
+      <button class="tbtn primary" id="installBtn">インストール</button>
       <button class="tbtn" id="infoClose">閉じる</button>
     </div>
+    <div class="upd-box">
+      <div class="upd-row"><span><b>NyaSyns ver0.8</b> ・ ビルド <span id="buildText">20270102.02</span></span><button class="tbtn" id="checkUpdateBtn" type="button">更新を確認</button></div>
+      <div class="upd-status" id="updateStatus" role="status" aria-live="polite"></div>
+    </div>
     <div class="note">
-      <b>ホーム画面に追加</b><br>
-      iPhone:Safariの共有ボタン →「ホーム画面に追加」<br>
-      Android:Chromeのメニュー →「ホーム画面に追加」または「アプリをインストール」<br>
-      一度開けば、通信なしでも使えます。<br><br>
-      <b>NyaSyn v0.3.0</b> / 音はすべて、その場で作っています(音声ファイルなし)。<br>音色:ピアノ・ギター・フルート・オルガン・ベース・ストリングス・ベル・ハープ・シンセ・マリンバ・ドラム・打楽器
+      一度開けば、通信なしでも使えます。音はすべて、その場で作っています(音声ファイルなし)。<br>音色:ピアノ・エレキギター・フルート・オルガン・ベース・ストリングス・シンセ・ドラム
     </div>
   </div>
 </div>
@@ -292,6 +442,30 @@ function pluckBuffer(c, midi){
   return buf;
 }
 
+// エレキギター用の弦: 弦の鳴りを長めにして、ピックアップの位置による「鼻にかかった」音(くし形フィルタ)を付ける
+const GUITAR_SECONDS = 3.5;
+const gtCache = new WeakMap();
+function guitarBuffer(c, midi){
+  let m = gtCache.get(c);
+  if(!m){ m = {}; gtCache.set(c, m); }
+  if(m[midi]) return m[midi];
+  const sr = c.sampleRate, n = Math.round(sr*GUITAR_SECONDS);
+  const buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  const period = Math.max(2, Math.round(sr / midiToFreq(midi)));
+  // ピックではじいた音: ノイズを少しなめらかにして、弦をはじく位置(ブリッジ寄り)の成分を弱める
+  let lp = 0;
+  for(let i=0;i<period;i++){ lp += 0.65*((Math.random()*2 - 1) - lp); d[i] = lp; }
+  const pk = Math.max(1, Math.round(period*0.13));
+  for(let i=period-1;i>=pk;i--) d[i] -= 0.9*d[i-pk];
+  const loss = 0.9982 + Math.min(0.0014, Math.max(0,(midi-36))*0.00003);
+  for(let i=period;i<n;i++) d[i] = 0.5*(d[i-period] + d[i-period+1]) * loss;
+  // ピックアップの位置(ブリッジ寄り): 出力にくし形フィルタ
+  const k = Math.max(1, Math.round(period*0.17));
+  for(let i=n-1;i>=k;i--) d[i] -= 0.75*d[i-k];
+  m[midi] = buf;
+  return buf;
+}
+
 // ---- 音色 ----
 // create(c, dest, midi, vel, t) は、鳴らし始めた音(ボイス)を返す: { rel:リリース用ゲイン, stopNodes:[止めるノード], tail:音が自然に終わるまでの秒数 }
 // 共通の消し方: 鍵盤を離したら rel のゲインを setTargetAtTime で0へ(時定数 relTau×余韻設定)
@@ -326,16 +500,21 @@ const INSTRUMENTS = {
     }
   },
   guitar:{
-    name:'ギター', icon:'🎸', relTau:0.28, level:0.55, fx:'dist',
+    name:'エレキギター', icon:'🎸', relTau:0.2, level:0.55, fx:'dist',
     create(c, dest, midi, vel, t){
       const v = 0.35 + 0.65*vel;
       const rel = c.createGain(); rel.connect(dest);
       const g = c.createGain();
       g.gain.setValueAtTime(v*0.9, t);
-      g.gain.setTargetAtTime(0, t + KS_SECONDS - 0.5, 0.12); // 波形の終わりでぷつっと切れないよう、少し手前から消す
-      const src = c.createBufferSource(); src.buffer = pluckBuffer(c, midi);
+      g.gain.setTargetAtTime(0, t + GUITAR_SECONDS - 0.5, 0.12); // 波形の終わりでぷつっと切れないよう、少し手前から消す
+      const src = c.createBufferSource(); src.buffer = guitarBuffer(c, midi);
       src.connect(g); g.connect(rel); src.start(t);
-      return { rel, stopNodes:[src], tail:KS_SECONDS };
+      // ピックが弦に当たる「カッ」という音(アンプで歪んで、エレキらしい立ち上がりになる)
+      const pn = c.createBufferSource(); pn.buffer = getNoise(c);
+      const ph = c.createBiquadFilter(); ph.type = 'bandpass'; ph.frequency.value = 3200; ph.Q.value = 0.8;
+      const pg = c.createGain(); pg.gain.setValueAtTime(0.16*v, t); pg.gain.setTargetAtTime(0, t, 0.004);
+      pn.connect(ph); ph.connect(pg); pg.connect(rel); pn.start(t, Math.random()*0.5); pn.stop(t + 0.06);
+      return { rel, stopNodes:[src, pn], tail:GUITAR_SECONDS };
     }
   },
   flute:{
@@ -423,34 +602,6 @@ INSTRUMENTS.strings = {
     return { rel, stopNodes:nodes, tail:0 };
   }
 };
-INSTRUMENTS.bell = {
-  name:'ベル', icon:'🔔', relTau:0.35, level:0.7,
-  // FM風の、整数倍でない倍音(1・2.76・5.4・8.93倍)を重ねた金属音。高い音ほど短く響く
-  create(c, dest, midi, vel, t){
-    const f = midiToFreq(midi), v = 0.35 + 0.65*vel, sc = pitchScale(f);
-    const rel = c.createGain(); rel.connect(dest);
-    const nodes = [];
-    [[1,1,2.2],[2.76,0.5,1.2],[5.4,0.28,0.7],[8.93,0.15,0.4]].forEach(([r,a,tau])=>{
-      const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = Math.min(12000, f*r);
-      const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a*v*0.3, t+0.003); g.gain.setTargetAtTime(0, t+0.003, tau*sc);
-      o.connect(g); g.connect(rel); o.start(t); nodes.push(o);
-    });
-    return { rel, stopNodes:nodes, tail:2.2*sc*6 };
-  }
-};
-INSTRUMENTS.harp = {
-  name:'ハープ', icon:'🎶', relTau:0.25, level:1.0,
-  // きれいな撥弦音(歪みなし)。高音をまるめ、ギターより早く減衰させる
-  create(c, dest, midi, vel, t){
-    const v = 0.4 + 0.6*vel;
-    const rel = c.createGain(); rel.connect(dest);
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.5; lp.connect(rel);
-    const g = c.createGain(); g.gain.setValueAtTime(v*1.0, t); g.gain.setTargetAtTime(0, t+0.02, 1.6);
-    const src = c.createBufferSource(); src.buffer = pluckBuffer(c, midi);
-    src.connect(g); g.connect(lp); src.start(t);
-    return { rel, stopNodes:[src], tail:KS_SECONDS };
-  }
-};
 INSTRUMENTS.synth = {
   name:'シンセ', icon:'🎛️', relTau:0.12, level:0.9,
   // のこぎり波2つ+1オクターブ下の矩形波を、フィルターを閉じながら通す(「ビョーン」という出だし)
@@ -468,25 +619,6 @@ INSTRUMENTS.synth = {
       o.connect(g); g.connect(lp); o.start(t); nodes.push(o);
     });
     return { rel, stopNodes:nodes, tail:0 };
-  }
-};
-INSTRUMENTS.marimba = {
-  name:'マリンバ', icon:'🎵', relTau:0.15, level:0.7,
-  // 基音+4倍音+約9倍音の、すぐ消える木の音。高い音ほど短い
-  create(c, dest, midi, vel, t){
-    const f = midiToFreq(midi), v = 0.4 + 0.6*vel, sc = pitchScale(f);
-    const rel = c.createGain(); rel.connect(dest);
-    const nodes = [];
-    [[1,1,0.5],[4,0.28,0.07],[9.2,0.07,0.03]].forEach(([r,a,tau])=>{
-      const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = Math.min(12000, f*r);
-      const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a*v*0.4, t+0.002); g.gain.setTargetAtTime(0, t+0.002, tau*sc);
-      o.connect(g); g.connect(rel); o.start(t); nodes.push(o);
-    });
-    const nz = c.createBufferSource(); nz.buffer = getNoise(c);
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(5000, f*3); bp.Q.value = 1;
-    const ng = c.createGain(); ng.gain.setValueAtTime(0.08*v, t); ng.gain.setTargetAtTime(0, t, 0.01);
-    nz.connect(bp); bp.connect(ng); ng.connect(rel); nz.start(t); nodes.push(nz);
-    return { rel, stopNodes:nodes, tail:0.5*sc*6 };
   }
 };
 
@@ -556,12 +688,9 @@ const PIECES = {
 const KITS = {
   drums:{ white:['kick','snare','hhC','hhO','tomH','tomM','tomL','crash','ride','clap','cowbell'],
           black:['kick2','rim','hhP','splash','tambourine','shaker','claves','conga'] },
-  perc: { white:['mokugyoH','mokugyoL','tambourine','shaker','cowbell','bongoH','bongoL','conga','triangle','taiko','bellS'],
-          black:['claves','castanet','maracas','congaM','chime','donS','rim','clap'] },
 };
 INSTRUMENTS.drums = { name:'ドラム', icon:'🥁', kit:'drums', level:1.0 };
-INSTRUMENTS.perc  = { name:'打楽器', icon:'🪘', kit:'perc',  level:1.0 };
-const INST_KEYS = ['piano','guitar','flute','organ','bass','strings','bell','harp','synth','marimba','drums','perc'];
+const INST_KEYS = ['piano','guitar','flute','organ','bass','strings','synth','drums'];
 
 // ---- 段(ティア)の状態 ----
 const tiers = [
@@ -571,31 +700,47 @@ const tiers = [
 const OCT_MIN = 1, OCT_MAX = 6;
 const REL_SETTINGS = [ {label:'短め', scale:0.5}, {label:'ふつう', scale:1}, {label:'長め', scale:2.2} ];
 let relIdx = 1;
+let role = 'solo', roleChosen = false, hilite = true; // 役割: solo=ひとり用 keys=鍵盤担当 acc=伴奏担当
 
-// 段ごとの出力回路(音色ごとの効果。ギターだけ歪み)。音色を変えたら作り直す
+// エレキギターのアンプ: ハイパス → 歪み(ゲイン) → ミッドの山 → スピーカーキャビネット(高音を丸める)
+const GUITAR_TONES = {
+  clean:  { label:'クリーン',       hp:90,  drive:1.3, bias:0.0,  k:1.6, midF:2400, midG:3, lp:5600, post:0.5  },
+  crunch: { label:'クランチ',       hp:140, drive:6,   bias:0.08, k:2.5, midF:1100, midG:4, lp:4800, post:0.24 },
+  dist:   { label:'ディストーション', hp:220, drive:18,  bias:0.12, k:2.5, midF:850,  midG:5, lp:4300, post:0.21 },
+};
+let guitarTone = 'crunch';
+function buildAmp(c, inp, out, tone){
+  const T = GUITAR_TONES[tone] || GUITAR_TONES.crunch;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = T.hp; hp.Q.value = 0.7;
+  const pre = c.createGain(); pre.gain.value = T.drive;
+  const sh = c.createWaveShaper();
+  const curve = new Float32Array(2048), off = Math.tanh(T.bias);
+  for(let i=0;i<2048;i++){ const x = i/1023.5 - 1; curve[i] = Math.tanh(x*T.k + T.bias) - off; }
+  sh.curve = curve; sh.oversample = '4x';
+  const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = T.midF; mid.Q.value = 0.9; mid.gain.value = T.midG;
+  const lp1 = c.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = T.lp; lp1.Q.value = 0.7;
+  const lp2 = c.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = T.lp*1.25; lp2.Q.value = 0.5;
+  const hp2 = c.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 75; hp2.Q.value = 0.7;
+  const post = c.createGain(); post.gain.value = T.post;
+  inp.connect(hp); hp.connect(pre); pre.connect(sh); sh.connect(mid); mid.connect(lp1); lp1.connect(lp2); lp2.connect(hp2); hp2.connect(post); post.connect(out);
+}
+// 段ごとの出力回路(音色ごとの効果。ギターだけアンプ)。音色を変えたら作り直す
 function getBus(tier){
   const c = getCtx();
   if(!c) return null;
-  if(tier.bus && tier.bus.inst === tier.inst && tier.bus.ctx === c) return tier.bus;
+  if(tier.bus && tier.bus.inst === tier.inst && tier.bus.ctx === c && (tier.bus.tone === guitarTone || INSTRUMENTS[tier.inst].fx !== 'dist')) return tier.bus;
   if(tier.bus){ const old = tier.bus; setTimeout(()=>{ try{ old.out.disconnect(); }catch(e){} }, 6000); } // 鳴り終わりを待ってから切る
   const inp = c.createGain();
   const out = c.createGain();
   const def = INSTRUMENTS[tier.inst];
   if(def.fx === 'dist'){
-    const pre = c.createGain(); pre.gain.value = 2.2;
-    const sh = c.createWaveShaper();
-    const curve = new Float32Array(1024);
-    for(let i=0;i<1024;i++){ const x = i/512 - 1; curve[i] = Math.tanh(x*5); }
-    sh.curve = curve; sh.oversample = '2x';
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.8;
-    const post = c.createGain(); post.gain.value = 0.34;
-    inp.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(post); post.connect(out);
+    buildAmp(c, inp, out, guitarTone);
   }else{
     inp.connect(out);
   }
   out.gain.value = 0.55 * def.level * (tier.volume !== undefined ? tier.volume : 1);
   out.connect(masterGain);
-  tier.bus = { ctx:c, inst:tier.inst, input:inp, out };
+  tier.bus = { ctx:c, inst:tier.inst, tone:guitarTone, input:inp, out };
   return tier.bus;
 }
 
@@ -673,7 +818,8 @@ function buildTier(tier){
         <button class="oct-btn" data-oct="1" aria-label="1オクターブ上げる">🔼</button>
       </div>
     </div>
-    <div class="kb" data-tier="${tier.id}"></div>`;
+    <div class="kb" data-tier="${tier.id}"></div>
+    <div class="drumset" data-tier="${tier.id}" hidden></div>`;
   const kb = root.querySelector('.kb');
   const pc = PC_KEYS[tier.id];
   const list = [];
@@ -698,6 +844,21 @@ function buildTier(tier){
     tier.keyIndex[semi] = { kind:'b', idx:j };
   });
   keyEls[tier.id] = list;
+  // ドラムセット(音色がドラムのとき、鍵盤の代わりに出る)
+  const ds = root.querySelector('.drumset');
+  padEls[tier.id] = DRUM_PADS.map((d,i)=>{
+    const el = document.createElement('div');
+    el.className = 'pad ' + (d.cls || '');
+    el.style.gridColumn = d.col; el.style.gridRow = d.row;
+    el.innerHTML = d.label + (pc.wlab[i] ? `<small>${pc.wlab[i]}</small>` : '');
+    el.dataset.i = i; ds.appendChild(el); return el;
+  });
+  ds.addEventListener('pointerdown', (e)=>{
+    const el = e.target.closest('.pad'); if(!el) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    hitPad(tier, Number(el.dataset.i), 0.55 + 0.45*Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))));
+  });
   // 音色・音域ボタン
   root.querySelector('[data-role="instPick"]').addEventListener('click', ()=> openPicker(tier));
   root.querySelectorAll('.oct-btn').forEach(b=> b.addEventListener('click', ()=> setOctave(tier, tier.oct + Number(b.dataset.oct))));
@@ -709,13 +870,10 @@ function refreshTier(tier){
   const def = INSTRUMENTS[tier.inst];
   root.querySelector('[data-role="instPick"]').textContent = `${def.icon} ${def.name} ▾`;
   // ドラム・打楽器は、鍵に音の名前を表示し、音域の操作は使わない(鍵ごとに音が決まっているため)
-  const kb = root.querySelector('.kb');
-  kb.classList.toggle('kb-kit', !!def.kit);
+  root.querySelector('.kb').hidden = !!def.kit;
+  root.querySelector('.drumset').hidden = !def.kit;
   root.querySelector('[data-role="octCtrl"]').style.visibility = def.kit ? 'hidden' : 'visible';
-  keyEls[tier.id].forEach(it=>{
-    if(def.kit){ const k = KITS[def.kit]; const pk = (it.kind === 'w' ? k.white : k.black)[it.idx]; it.el.textContent = pk ? PIECES[pk].short : ''; }
-    else it.el.textContent = it.pcLabel;
-  });
+  keyEls[tier.id].forEach(it=>{ it.el.textContent = it.pcLabel; });
   root.querySelector('[data-role="octLabel"]').textContent = octLabel(tier);
   if(typeof ACC !== 'undefined' && ACC.curChord) applyChordTones(ACC.curChord);
   root.querySelector('[data-oct="-1"]').disabled = tier.oct <= OCT_MIN;
@@ -801,20 +959,26 @@ window.addEventListener('keydown', (e)=>{
   if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const m = CODE_MAP[e.code];
   if(!m || keyHeld[e.code]) return;
+  if(document.querySelector('.modal-back.open')) return;
   e.preventDefault();
   getCtx();
+  if(INSTRUMENTS[m.tier.inst].kit){ // ドラムセットのときは、白鍵の並びがそのままパッドの並び
+    const i = PC_KEYS[m.tier.id].white.indexOf(e.code);
+    if(i >= 0){ keyHeld[e.code] = { drum:true }; hitPad(m.tier, i, 0.8); }
+    return;
+  }
   keyHeld[e.code] = { tier:m.tier, semi:m.semi, voice:startNote(m.tier, m.semi, 0.8) };
 });
 window.addEventListener('keyup', (e)=>{
   const h = keyHeld[e.code];
   if(!h) return;
-  stopNote(h.tier, h.semi, h.voice);
+  if(!h.drum) stopNote(h.tier, h.semi, h.voice);
   delete keyHeld[e.code];
 });
 // 画面が見えなくなった時などに、押しっぱなしの音が残らないようにする
 function releaseAll(){
   Object.keys(pointers).forEach(id=>{ const p = pointers[id]; stopNote(p.tier, p.semi, p.voice); delete pointers[id]; });
-  Object.keys(keyHeld).forEach(code=>{ const h = keyHeld[code]; stopNote(h.tier, h.semi, h.voice); delete keyHeld[code]; });
+  Object.keys(keyHeld).forEach(code=>{ const h = keyHeld[code]; if(!h.drum) stopNote(h.tier, h.semi, h.voice); delete keyHeld[code]; });
 }
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseAll(); });
@@ -838,7 +1002,7 @@ themeBtn.addEventListener('click', ()=>{
 function saveSettings(){
   try{
     localStorage.setItem('nyasynth_v01', JSON.stringify({
-      tiers: tiers.map(t=>({ id:t.id, inst:t.inst, oct:t.oct })), relIdx, acc:accSet
+      tiers: tiers.map(t=>({ id:t.id, inst:t.inst, oct:t.oct })), relIdx, role, hilite, guitarTone, acc:accSet
     }));
   }catch(e){}
 }
@@ -852,6 +1016,9 @@ function loadSettings(){
       if(t && Number.isInteger(st.oct)) t.oct = Math.max(OCT_MIN, Math.min(OCT_MAX, st.oct));
     });
     if(Number.isInteger(s.relIdx) && REL_SETTINGS[s.relIdx]) relIdx = s.relIdx;
+    if(['solo','keys','acc'].includes(s.role)){ role = s.role; roleChosen = true; }
+    if(typeof s.hilite === 'boolean') hilite = s.hilite;
+    if(GUITAR_TONES[s.guitarTone]) guitarTone = s.guitarTone;
     const a = s.acc;
     if(a){
       if(Number.isInteger(a.key) && a.key >= 0 && a.key < 12) accSet.key = a.key;
@@ -861,8 +1028,16 @@ function loadSettings(){
       if(Number.isFinite(a.bpm) && a.bpm >= 60 && a.bpm <= 180) accSet.bpm = Math.round(a.bpm);
       if(INSTRUMENTS[a.inst] && !INSTRUMENTS[a.inst].kit) accSet.inst = a.inst;
       if(Number.isFinite(a.vol) && a.vol >= 0 && a.vol <= 100) accSet.vol = Math.round(a.vol);
+      if(BASS_PATS.some(x=>x.id===a.bass)) accSet.bass = a.bass;
+      if(INSTRUMENTS[a.bassInst] && !INSTRUMENTS[a.bassInst].kit) accSet.bassInst = a.bassInst;
+      if(Number.isFinite(a.bassVol) && a.bassVol >= 0 && a.bassVol <= 100) accSet.bassVol = Math.round(a.bassVol);
+      if(DRUM_PATS.some(x=>x.id===a.drum)) accSet.drum = a.drum;
+      if(Number.isFinite(a.drumVol) && a.drumVol >= 0 && a.drumVol <= 100) accSet.drumVol = Math.round(a.drumVol);
+      if(gridValid(a.grid)) accSet.grid = a.grid;
+      if(dgridValid(a.dgrid)) accSet.dgrid = a.dgrid;
       accTier.inst = accSet.inst; accTier.volume = accSet.vol/100;
     }
+    bassTier.inst = accSet.bassInst; bassTier.volume = accSet.bassVol/100; drumTier.volume = accSet.drumVol/100;
   }catch(e){}
 }
 
@@ -897,16 +1072,145 @@ const PATTERNS = [
   { id:'wave',   name:'アルペジオ(往復)',         p8:['R','3','5','O','5','3','5','3'], len8:2, p6:['R','3','5','O','5','3'], len6:2 },
   { id:'strum',  name:'リズム刻み(ポップ・ワルツ)', p8:['A',0,0,'A',0,'A',0,0],       len8:2, p6:['R',0,'A',0,'A',0],   len6:2 },
   { id:'ballad', name:'バラード(ゆったり)',       p8:['R',0,'3',0,'5',0,'3',0],       len8:2, p6:['R',0,'5',0,'3',0],   len6:2 },
+  { id:'mute',   name:'なし(ベース・ドラムだけ)', p8:[0,0,0,0,0,0,0,0], len8:2, p6:[0,0,0,0,0,0], len6:2 },
+  { id:'custom', name:'✏️ じぶんで作る' },
 ];
 const TIME_SIGS = [ {id:'4/4', steps:8}, {id:'3/4', steps:6}, {id:'6/8', steps:6} ];
-const ACC_DEFAULT = { key:0, prog:'pop', pat:'wave', ts:'4/4', bpm:100, inst:'organ', vol:70 };
+const ACC_DEFAULT = { key:0, prog:'pop', pat:'wave', ts:'4/4', bpm:100, inst:'organ', vol:70, bass:'beat', bassInst:'bass', bassVol:80, drum:'simple', drumVol:70 };
 const accSet = Object.assign({}, ACC_DEFAULT);
 const accTier = { id:'acc', label:'伴奏', inst:accSet.inst, oct:3, start:0, volume:accSet.vol/100, bus:null, keyIndex:{} };
+
+// ---- v0.4: ベース・ドラム・弾き方の編集 ----
+const BASS_PATS = [
+  { id:'off',       name:'なし' },
+  { id:'whole',     name:'根音をのばす' },
+  { id:'beat',      name:'根音を拍ごとに' },
+  { id:'eighth',    name:'根音を8分で刻む' },
+  { id:'rootfifth', name:'根音と5度' },
+];
+// [マス, 音(R=根音 5=5度), ]の並びと音の長さ。拍子ごとに用意(4/4=8マス、3/4・6/8=6マス)
+const BASS_CELLS = {
+  whole:     { '4/4':{c:[[0,'R']],len:8}, '3/4':{c:[[0,'R']],len:6}, '6/8':{c:[[0,'R']],len:6} },
+  beat:      { '4/4':{c:[[0,'R'],[2,'R'],[4,'R'],[6,'R']],len:2}, '3/4':{c:[[0,'R'],[2,'R'],[4,'R']],len:2}, '6/8':{c:[[0,'R'],[3,'R']],len:3} },
+  eighth:    { '4/4':{c:[0,1,2,3,4,5,6,7].map(i=>[i,'R']),len:1}, '3/4':{c:[0,1,2,3,4,5].map(i=>[i,'R']),len:1}, '6/8':{c:[0,1,2,3,4,5].map(i=>[i,'R']),len:1} },
+  rootfifth: { '4/4':{c:[[0,'R'],[2,'5'],[4,'R'],[6,'5']],len:2}, '3/4':{c:[[0,'R'],[2,'5'],[4,'5']],len:2}, '6/8':{c:[[0,'R'],[3,'5']],len:3} },
+};
+function planBass(progId, key, bassId, tsId, barIdx){
+  const def = BASS_CELLS[bassId]; if(!def) return [];
+  const { chord } = planBar(progId, key, 'mute', tsId, barIdx);
+  const rootMidi = 48 + chord.rootPc - (chord.rootPc >= 7 ? 12 : 0) - 12; // ベースは1オクターブ下(G1〜F#2)
+  const iv = CHORD_INT[chord.q];
+  const d = def[tsId] || def['4/4'];
+  return d.c.map(([step,tok])=>({ step, midi: rootMidi + (tok === '5' ? iv[2] : 0), len:d.len, vel: step === 0 ? 0.9 : 0.68 }));
+}
+const DRUM_PATS = [
+  { id:'off',    name:'なし' },
+  { id:'custom', name:'✏️ じぶんで作る' },
+  { id:'simple', name:'シンプル(ハイハット4分)', hat:'hhC',    snare:'snare',
+    '4/4':{kick:'x...x...',snare:'..x...x.',hat:'x.x.x.x.'}, '3/4':{kick:'x.....',snare:'..x.x.',hat:'x.x.x.'}, '6/8':{kick:'x.....',snare:'...x..',hat:'x..x..'} },
+  { id:'8beat',  name:'8ビート(ハイハット8分)',  hat:'hhC',    snare:'snare',
+    '4/4':{kick:'x...x...',snare:'..x...x.',hat:'xxxxxxxx'}, '3/4':{kick:'x.....',snare:'..x.x.',hat:'xxxxxx'}, '6/8':{kick:'x.....',snare:'...x..',hat:'xxxxxx'} },
+  { id:'half',   name:'ゆったり(バラード)',      hat:'hhC',    snare:'snare',
+    '4/4':{kick:'x.......',snare:'....x...',hat:'x.x.x.x.'}, '3/4':{kick:'x.....',snare:'..x...',hat:'x.x.x.'}, '6/8':{kick:'x.....',snare:'...x..',hat:'x..x..'} },
+  { id:'shaker', name:'軽め(リム＋シェイカー)',  hat:'shaker', snare:'rim',
+    '4/4':{kick:'x..x..x.',snare:'..x...x.',hat:'xxxxxxxx'}, '3/4':{kick:'x.....',snare:'..x.x.',hat:'xxxxxx'}, '6/8':{kick:'x.....',snare:'...x..',hat:'xxxxxx'} },
+];
+function customDrumPat(){ const g = accSet.dgrid; return { hat:g.hat, snare:g.snare, '4/4':g.p8, '3/4':g.p6, '6/8':g.p6 }; }
+function drumGridFromPattern(id, tsId){
+  if(id === 'custom' && accSet.dgrid) return JSON.parse(JSON.stringify(accSet.dgrid));
+  const p = DRUM_PATS.find(q=>q.id===id && q['4/4']) || DRUM_PATS.find(q=>q.id==='simple');
+  return { p8:Object.assign({}, p['4/4']), p6:Object.assign({}, tsId === '6/8' ? p['6/8'] : p['3/4']), snare:p.snare, hat:p.hat };
+}
+function dgridValid(g){
+  const ok = (o,n)=> o && ['kick','snare','hat'].every(k=> typeof o[k] === 'string' && o[k].length === n && /^[x.]+$/.test(o[k]));
+  return g && ok(g.p8,8) && ok(g.p6,6) && !!PIECES[g.snare] && !!PIECES[g.hat];
+}
+function drumRandom(){
+  const r = (n,pr)=> Array.from({length:n},(_,i)=> Math.random() < pr(i) ? 'x' : '.').join('');
+  const k8 = 'x' + r(7,i=> i===3 ? 0.5 : (i===5 ? 0.35 : 0.08)).slice(0), k6 = 'x' + r(5,()=>0.12);
+  return { p8:{ kick:k8, snare:'..x...x.', hat:r(8,i=> i%2===0 ? 0.9 : 0.55) }, p6:{ kick:k6, snare:'..x.x.', hat:r(6,i=> i%2===0 ? 0.9 : 0.55) }, snare:'snare', hat:'hhC' };
+}
+function planDrums(drumId, tsId){
+  const pat = drumId === 'custom' && accSet.dgrid ? customDrumPat() : DRUM_PATS.find(p=>p.id===drumId);
+  if(!pat || !pat['4/4']) return [];
+  const d = pat[tsId] || pat['4/4'], ev = [];
+  for(let i=0;i<d.kick.length;i++){
+    if(d.kick[i] === 'x')  ev.push({ step:i, piece:'kick', vel:0.95 });
+    if(d.snare[i] === 'x') ev.push({ step:i, piece:pat.snare, vel:0.85 });
+    if(d.hat[i] === 'x')   ev.push({ step:i, piece:pat.hat, vel: i === 0 ? 0.7 : (i % 2 === 0 ? 0.6 : 0.4) });
+  }
+  return ev;
+}
+const bassTier = { id:'bass', label:'ベース', inst:'bass', volume:0.8, bus:null, keyIndex:{} };
+const drumTier = { id:'drm',  label:'ドラム', inst:'drums', volume:0.7, bus:null, keyIndex:{} };
+function hitPiece(tier, name, vel, when){ // 鍵盤を通さずに、ドラムの音を直接1回鳴らす(ハイハットを閉じると、開いた音が止まる)
+  const c = getCtx(); const bus = c && getBus(tier); const piece = PIECES[name];
+  if(!bus || !piece) return;
+  const t = (when !== undefined ? when : c.currentTime) + 0.005;
+  const g = c.createGain(); g.connect(bus.input);
+  if(name === 'hhO') tier.openHat = g;
+  else if((name === 'hhC' || name === 'hhP') && tier.openHat){ tier.openHat.gain.setTargetAtTime(0, t, 0.012); tier.openHat = null; }
+  try{ piece.make(c, g, t, (0.45 + 0.55*vel) * (piece.gain || 1)); }catch(e){ console.error(e); }
+}
+// ドラムセットのパッド配置(並びの順番が、PCキーボードの白鍵の並びに対応)
+const DRUM_PADS = [
+  { piece:'crash', col:'1 / 4',   row:1, label:'クラッシュ', cls:'p-cym' },
+  { piece:'hhO',   col:'4 / 7',   row:1, label:'ハット開',   cls:'p-cym' },
+  { piece:'hhC',   col:'7 / 10',  row:1, label:'ハット閉',   cls:'p-cym' },
+  { piece:'ride',  col:'10 / 13', row:1, label:'ライド',     cls:'p-cym' },
+  { piece:'tomH',  col:'1 / 5',   row:2, label:'タム高' },
+  { piece:'tomM',  col:'5 / 9',   row:2, label:'タム中' },
+  { piece:'tomL',  col:'9 / 13',  row:2, label:'タム低' },
+  { piece:'snare', col:'1 / 5',   row:3, label:'スネア' },
+  { piece:'kick',  col:'5 / 9',   row:3, label:'キック', cls:'p-kick' },
+  { piece:'rim',   col:'9 / 11',  row:3, label:'リム' },
+  { piece:'clap',  col:'11 / 13', row:3, label:'クラップ' },
+];
+const padEls = {}; // tier.id → [el,...]
+function hitPad(tier, i, vel){
+  const pad = DRUM_PADS[i]; if(!pad) return;
+  getCtx(); hitPiece(tier, pad.piece, vel);
+  const el = padEls[tier.id] && padEls[tier.id][i];
+  if(el){ el.classList.add('on'); setTimeout(()=> el.classList.remove('on'), 110); }
+}
+// じぶんで作る弾き方: 1マスに複数の音(A=和音 O=高い根音 5 3 R)を重ねられる
+const GRID_TOKENS = ['A','O','5','3','R'];
+function cellToArr(x){ return Array.isArray(x) ? x.slice() : (x ? [x] : []); }
+function gridFromPattern(patId){
+  if(patId === 'custom' && accSet.grid) return JSON.parse(JSON.stringify(accSet.grid));
+  const p = PATTERNS.find(q=>q.id===patId && q.p8) || PATTERNS.find(q=>q.id==='wave');
+  return { p8:p.p8.map(cellToArr), p6:p.p6.map(cellToArr), len:p.len8 };
+}
+function randCells(n){
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  for(let tries=0; tries<50; tries++){
+    const cells = [];
+    for(let i=0;i<n;i++){
+      const beat = n === 8 ? i % 2 === 0 : i % 3 === 0;
+      let toks = [];
+      if(i === 0) toks = [Math.random() < 0.25 ? 'A' : 'R'];
+      else if(Math.random() < (beat ? 0.75 : 0.5)){
+        toks = [pick(['R','3','5','O','3','5'])];
+        if(beat && Math.random() < 0.15) toks = ['A'];
+      }
+      cells.push(toks);
+    }
+    if(cells.filter(c=>c.length).length >= 3) return cells;
+  }
+  return Array.from({length:n},(_,i)=> i === 0 ? ['R'] : []);
+}
+function gridRandom(){ return { p8:randCells(8), p6:randCells(6), len:[1,2,2,2,3][Math.floor(Math.random()*5)] }; }
+function gridValid(g){
+  const okRow = (r,n)=> Array.isArray(r) && r.length === n && r.every(c=>Array.isArray(c) && c.every(t=>GRID_TOKENS.includes(t)));
+  return g && okRow(g.p8,8) && okRow(g.p6,6) && Number.isInteger(g.len) && g.len >= 1 && g.len <= 4;
+}
+accSet.grid = gridFromPattern('wave');
+accSet.dgrid = drumGridFromPattern('simple','3/4');
 
 // 1小節ぶんのコードと、鳴らす音の一覧を作る(音を出す処理とは切り離した、計算だけの関数)
 function planBar(progId, key, patId, tsId, barIdx){
   const prog = PROGS.find(p=>p.id===progId) || PROGS[0];
-  const pat = PATTERNS.find(p=>p.id===patId) || PATTERNS[0];
+  const pat = patId === 'custom' && accSet.grid ? { p8:accSet.grid.p8, p6:accSet.grid.p6, len8:accSet.grid.len, len6:accSet.grid.len } : (PATTERNS.find(p=>p.id===patId && p.p8) || PATTERNS[0]);
   const ts = TIME_SIGS.find(t=>t.id===tsId) || TIME_SIGS[0];
   const [deg, q] = prog.chords[((barIdx % prog.chords.length) + prog.chords.length) % prog.chords.length];
   const rootPc = (key + deg) % 12;
@@ -914,15 +1218,19 @@ function planBar(progId, key, patId, tsId, barIdx){
   const tones = CHORD_INT[q];
   const steps = ts.steps, cells = steps === 8 ? pat.p8 : pat.p6, len = steps === 8 ? pat.len8 : pat.len6;
   const events = [];
-  cells.forEach((tok, i)=>{
-    if(!tok) return;
+  cells.forEach((cell, i)=>{
+    const toks = cellToArr(cell);
+    if(!toks.length) return;
     const vel = i === 0 ? 0.9 : (tsId === '6/8' ? (i === 3 ? 0.75 : 0.55) : (i % 2 === 0 ? 0.7 : 0.55));
-    const add = (iv)=> events.push({ step:i, midi:rootMidi + iv, len, vel });
-    if(tok === 'A') tones.forEach(add);
-    else if(tok === 'R') add(tones[0]);
-    else if(tok === '3') add(tones[1]);
-    else if(tok === '5') add(tones[2]);
-    else if(tok === 'O') add(12);
+    const seen = new Set();
+    const add = (iv)=>{ if(seen.has(iv)) return; seen.add(iv); events.push({ step:i, midi:rootMidi + iv, len, vel }); };
+    toks.forEach(tok=>{
+      if(tok === 'A') tones.forEach(add);
+      else if(tok === 'R') add(tones[0]);
+      else if(tok === '3') add(tones[1]);
+      else if(tok === '5') add(tones[2]);
+      else if(tok === 'O') add(12);
+    });
   });
   return { chord:{ rootPc, q, label: noteName(rootPc, key) + CHORD_SUFFIX[q], pcs: CHORD_PCS[q].map(iv=> (rootPc + iv) % 12) }, steps, events };
 }
@@ -932,7 +1240,7 @@ function progChordNames(progId, key){
 }
 
 // 再生: 少し先(約0.15秒)までの音を、音声の時計で正確な時刻を指定して予約していく(画面の処理が遅れても拍がずれない)
-const ACC = { playing:false, barIdx:0, stepIdx:0, nextTime:0, bar:null, timer:null, raf:0, pending:[], uiQ:[], curChord:null };
+const ACC = { bass:[], drums:[], playing:false, barIdx:0, stepIdx:0, nextTime:0, bar:null, timer:null, raf:0, pending:[], uiQ:[], curChord:null };
 const ACC_LOOKAHEAD = 0.15;
 const stepSeconds = ()=> 30 / accSet.bpm; // 8分音符の長さ(テンポは4分音符が1分間に何回か)
 
@@ -948,14 +1256,22 @@ function accTick(){
   while(ACC.nextTime < c.currentTime + ACC_LOOKAHEAD && guard++ < 64){
     if(ACC.stepIdx === 0 || !ACC.bar){
       ACC.bar = planBar(accSet.prog, accSet.key, accSet.pat, accSet.ts, ACC.barIdx);
+      ACC.bass = planBass(accSet.prog, accSet.key, accSet.bass, accSet.ts, ACC.barIdx);
+      ACC.drums = planDrums(accSet.drum, accSet.ts);
       const chord = ACC.bar.chord, nextBar = planBar(accSet.prog, accSet.key, accSet.pat, accSet.ts, ACC.barIdx+1);
-      ACC.uiQ.push({ time:ACC.nextTime, fn:()=> showChord(chord, nextBar.chord) });
+      const barNo = ACC.barIdx; ACC.uiQ.push({ time:ACC.nextTime, fn:()=> showChord(chord, nextBar.chord, barNo) });
     }
     const t = ACC.nextTime, sd = stepSeconds();
+    { const si = ACC.stepIdx; ACC.uiQ.push({ time:t, fn:()=> showStep(si) }); }
     ACC.bar.events.filter(e=> e.step === ACC.stepIdx).forEach(e=>{
       const v = noteOn(accTier, e.midi, e.vel, t);
       if(v) ACC.pending.push({ time:t + e.len*sd, voice:v });
     });
+    ACC.bass.filter(e=> e.step === ACC.stepIdx).forEach(e=>{
+      const v = noteOn(bassTier, e.midi, e.vel, t);
+      if(v) ACC.pending.push({ time:t + e.len*sd, voice:v });
+    });
+    ACC.drums.filter(e=> e.step === ACC.stepIdx).forEach(e=> hitPiece(drumTier, e.piece, e.vel, t));
     ACC.nextTime += sd;
     ACC.stepIdx++;
     if(ACC.stepIdx >= ACC.bar.steps){ ACC.stepIdx = 0; ACC.barIdx++; }
@@ -966,8 +1282,21 @@ function accUiLoop(){
   while(ACC.uiQ.length && ACC.uiQ[0].time <= ctx.currentTime){ ACC.uiQ.shift().fn(); }
   ACC.raf = requestAnimationFrame(accUiLoop);
 }
-function showChord(chord, next){
+function showStep(si){ // いま鳴っているマスに赤い枠(設定画面を開いているとき)+ 伴奏担当の拍のランプ
+  document.querySelectorAll('.gc.cur,.gh.cur').forEach(e=>e.classList.remove('cur'));
+  const dots = document.querySelectorAll('#apBeats i');
+  dots.forEach(d=>d.classList.remove('lit'));
+  if(si === null) return;
+  const spb = accSet.ts === '6/8' ? 3 : 2, bi = Math.floor(si / spb);
+  if(dots[bi]) dots[bi].classList.add('lit');
+  document.querySelectorAll(`#patGrid [data-i="${si}"], #drumGrid [data-i="${si}"]`).forEach(e=>e.classList.add('cur'));
+}
+function showChord(chord, next, barNo){
   ACC.curChord = chord;
+  document.getElementById('apNow').textContent = chord.label;
+  document.getElementById('apNext').textContent = '→ ' + next.label;
+  const prog = PROGS.find(x=>x.id===accSet.prog) || PROGS[0];
+  document.querySelectorAll('#apBars i').forEach((d,i)=> d.classList.toggle('cur', i === (barNo % prog.chords.length)));
   const chip = document.getElementById('chordChip');
   chip.hidden = false;
   document.getElementById('ccNow').textContent = chord.label;
@@ -979,7 +1308,7 @@ function applyChordTones(chord){
   tiers.forEach(t=>{
     const kit = !!INSTRUMENTS[t.inst].kit;
     (keyEls[t.id] || []).forEach(it=>{
-      const on = !!chord && !kit && chord.pcs.includes((baseMidi(t) + it.semi) % 12);
+      const on = !!chord && role === 'solo' && hilite && !kit && chord.pcs.includes((baseMidi(t) + it.semi) % 12);
       it.el.classList.toggle('ct', on);
     });
   });
@@ -1001,7 +1330,7 @@ function stopAcc(){
   ACC.pending.forEach(p=> noteOff(p.voice, 0.08)); // 鳴りかけの音は、すぐ(短い余韻で)止める
   ACC.pending = []; ACC.uiQ = []; ACC.bar = null; ACC.curChord = null;
   document.getElementById('chordChip').hidden = true;
-  applyChordTones(null);
+  applyChordTones(null); showStep(null); document.querySelectorAll('#apBars i').forEach(d=>d.classList.remove('cur')); updatePanel();
   refreshPlayBtn();
 }
 function refreshPlayBtn(){
@@ -1009,6 +1338,49 @@ function refreshPlayBtn(){
   b.textContent = ACC.playing ? '■' : '▶';
   b.classList.toggle('on', ACC.playing);
   b.setAttribute('aria-label', ACC.playing ? '伴奏を止める' : '伴奏を始める');
+  const ap = document.getElementById('apPlay');
+  ap.textContent = ACC.playing ? '■ とめる' : '▶ はじめる';
+  ap.classList.toggle('on', ACC.playing);
+}
+// ---- 役割と、伴奏担当の大きな画面 ----
+const BEATS_OF = { '4/4':4, '3/4':3, '6/8':2 };
+function updatePanel(){
+  const n = BEATS_OF[accSet.ts] || 4;
+  document.getElementById('apBeats').innerHTML = Array.from({length:n},(_,i)=>`<i class="${i===0?'first':''}"></i>`).join('');
+  const prog = PROGS.find(x=>x.id===accSet.prog) || PROGS[0];
+  document.getElementById('apBars').innerHTML = prog.chords.map(()=>'<i></i>').join('');
+  document.getElementById('apBpm').textContent = accSet.bpm;
+  document.getElementById('apInfo').textContent = 'キー ' + KEY_LABELS[accSet.key].split(' ')[0] + ' / ' + prog.name.split(' ')[0] + ' / ' + accSet.ts + '拍子';
+  if(!ACC.playing){ document.getElementById('apNow').textContent = '–'; document.getElementById('apNext').textContent = ''; }
+}
+function applyRole(r){
+  if(ACC.playing) stopAcc();
+  releaseAll();
+  role = r;
+  document.body.dataset.role = r;
+  document.querySelectorAll('[data-role-pick]').forEach(b=> b.classList.toggle('on', b.dataset.rolePick === r));
+  applyChordTones(ACC.curChord);
+  updatePanel();
+}
+function setupRoleUi(){
+  const rm = document.getElementById('roleModal');
+  document.querySelectorAll('[data-role-pick]').forEach(b=> b.addEventListener('click', ()=>{
+    roleChosen = true; applyRole(b.dataset.rolePick); rm.classList.remove('open'); saveSettings();
+  }));
+  rm.addEventListener('click', (e)=>{ if(e.target === rm){ roleChosen = true; rm.classList.remove('open'); saveSettings(); } }); // 外側タップ=いまの役割のまま
+  const gs = document.getElementById('guitarToneSel');
+  gs.innerHTML = Object.keys(GUITAR_TONES).map(k=>`<option value="${k}">${GUITAR_TONES[k].label}</option>`).join('');
+  gs.value = guitarTone;
+  gs.addEventListener('change', ()=>{ guitarTone = gs.value; saveSettings(); });
+  const chk = document.getElementById('hiliteChk');
+  chk.checked = hilite;
+  chk.addEventListener('change', ()=>{ hilite = chk.checked; applyChordTones(ACC.curChord); saveSettings(); });
+  document.getElementById('apPlay').addEventListener('click', ()=>{ ACC.playing ? stopAcc() : startAcc(); });
+  const bpm = (d)=>{ accSet.bpm = Math.max(60, Math.min(180, accSet.bpm + d)); document.getElementById('accBpm').value = accSet.bpm; document.getElementById('bpmVal').textContent = accSet.bpm; updatePanel(); saveSettings(); };
+  document.getElementById('apBpmDown').addEventListener('click', ()=>bpm(-5));
+  document.getElementById('apBpmUp').addEventListener('click', ()=>bpm(5));
+  applyRole(role);
+  if(!roleChosen) rm.classList.add('open');
 }
 
 // ---- 設定の画面(伴奏・余韻・画面の明るさ) ----
@@ -1019,7 +1391,81 @@ function setupAccUi(){
   fill('accPat', PATTERNS, p=>p.id, p=>p.name);
   fill('accTs', TIME_SIGS, t=>t.id, t=>t.id + '拍子');
   fill('accInst', INST_KEYS.filter(k=>!INSTRUMENTS[k].kit), k=>k, k=>INSTRUMENTS[k].icon + ' ' + INSTRUMENTS[k].name);
+  fill('accBass', BASS_PATS, x=>x.id, x=>x.name);
+  fill('accBassInst', INST_KEYS.filter(k=>!INSTRUMENTS[k].kit), k=>k, k=>INSTRUMENTS[k].icon + ' ' + INSTRUMENTS[k].name);
+  fill('accDrum', DRUM_PATS, x=>x.id, x=>x.name);
+  const gridEl = document.getElementById('patGrid');
+  const ROWS = [['A','和'],['O','高'],['5','5'],['3','3'],['R','根']];
+  const curCells = ()=>{
+    const n = accSet.ts === '4/4' ? 8 : 6;
+    if(accSet.pat === 'custom') return accSet.grid[n === 8 ? 'p8' : 'p6'];
+    const g = gridFromPattern(accSet.pat);
+    return g[n === 8 ? 'p8' : 'p6'];
+  };
+  const toCustom = ()=>{ if(accSet.pat !== 'custom'){ accSet.grid = gridFromPattern(accSet.pat); accSet.pat = 'custom'; } };
+  const renderGrid = ()=>{
+    const n = accSet.ts === '4/4' ? 8 : 6, cells = curCells();
+    const heads = accSet.ts === '6/8' ? ['1','2','3','4','5','6'] : ['1','と','2','と','3','と','4','と'].slice(0,n);
+    gridEl.style.gridTemplateColumns = `28px repeat(${n}, 1fr)`;
+    let h = '<span></span>' + heads.map((t,i)=>`<span class="gh" data-i="${i}">${t}</span>`).join('');
+    ROWS.forEach(([tok,lab])=>{
+      h += `<span class="gl">${lab}</span>`;
+      for(let i=0;i<n;i++){
+        const on = cells[i].includes(tok);
+        const beat = accSet.ts === '6/8' ? i % 3 === 0 : i % 2 === 0;
+        h += `<button class="gc${on?' on':''}${beat?' beat':''}" data-tok="${tok}" data-i="${i}" aria-pressed="${on}" aria-label="${lab} ${i+1}マス目"></button>`;
+      }
+    });
+    gridEl.innerHTML = h;
+    document.getElementById('gridLen').value = accSet.pat === 'custom' ? accSet.grid.len : (PATTERNS.find(x=>x.id===accSet.pat)||{}).len8 || 2;
+  };
+  gridEl.addEventListener('click', (e)=>{
+    const b = e.target.closest('.gc'); if(!b) return;
+    toCustom();
+    const n = accSet.ts === '4/4' ? 'p8' : 'p6', cell = accSet.grid[n][Number(b.dataset.i)], tok = b.dataset.tok, k = cell.indexOf(tok);
+    if(k >= 0) cell.splice(k,1); else cell.push(tok);
+    sync(); saveSettings();
+  });
+  document.getElementById('gridRand').addEventListener('click', ()=>{ accSet.grid = gridRandom(); accSet.pat = 'custom'; sync(); saveSettings(); });
+  document.getElementById('gridClear').addEventListener('click', ()=>{ toCustom(); accSet.grid.p8 = accSet.grid.p8.map(()=>[]); accSet.grid.p6 = accSet.grid.p6.map(()=>[]); sync(); saveSettings(); });
+  const drumEl = document.getElementById('drumGrid');
+  const DROWS = [['hat','ハット'],['snare','スネア'],['kick','キック']];
+  const presetStr = ()=>{ // 「なし」のときは空のマス
+    if(accSet.drum === 'off') return accSet.ts === '4/4' ? {kick:'........',snare:'........',hat:'........'} : {kick:'......',snare:'......',hat:'......'};
+    const g = accSet.drum === 'custom' ? accSet.dgrid : drumGridFromPattern(accSet.drum, accSet.ts);
+    return accSet.ts === '4/4' ? g.p8 : g.p6;
+  };
+  const toCustomDrum = ()=>{ if(accSet.drum !== 'custom'){ accSet.dgrid = accSet.drum === 'off' ? { p8:{kick:'........',snare:'........',hat:'........'}, p6:{kick:'......',snare:'......',hat:'......'}, snare:'snare', hat:'hhC' } : drumGridFromPattern(accSet.drum, accSet.ts); accSet.drum = 'custom'; } };
+  const renderDrumGrid = ()=>{
+    const n = accSet.ts === '4/4' ? 8 : 6, s = presetStr();
+    const heads = accSet.ts === '6/8' ? ['1','2','3','4','5','6'] : ['1','と','2','と','3','と','4','と'].slice(0,n);
+    drumEl.style.gridTemplateColumns = `44px repeat(${n}, 1fr)`;
+    let h = '<span></span>' + heads.map((t,i)=>`<span class="gh" data-i="${i}">${t}</span>`).join('');
+    DROWS.forEach(([k,lab])=>{
+      h += `<span class="gl">${lab}</span>`;
+      for(let i=0;i<n;i++){
+        const on = s[k][i] === 'x', beat = accSet.ts === '6/8' ? i % 3 === 0 : i % 2 === 0;
+        h += `<button class="gc${on?' on':''}${beat?' beat':''}" data-k="${k}" data-i="${i}" aria-pressed="${on}" aria-label="${lab} ${i+1}マス目"></button>`;
+      }
+    });
+    drumEl.innerHTML = h;
+  };
+  drumEl.addEventListener('click', (e)=>{
+    const b = e.target.closest('.gc'); if(!b) return;
+    toCustomDrum();
+    const o = accSet.ts === '4/4' ? accSet.dgrid.p8 : accSet.dgrid.p6, i = Number(b.dataset.i), k = b.dataset.k;
+    o[k] = o[k].slice(0,i) + (o[k][i] === 'x' ? '.' : 'x') + o[k].slice(i+1);
+    sync(); saveSettings();
+  });
+  document.getElementById('drumRand').addEventListener('click', ()=>{ accSet.dgrid = drumRandom(); accSet.drum = 'custom'; sync(); saveSettings(); });
+  document.getElementById('drumClear').addEventListener('click', ()=>{ toCustomDrum(); accSet.dgrid.p8 = {kick:'........',snare:'........',hat:'........'}; accSet.dgrid.p6 = {kick:'......',snare:'......',hat:'......'}; sync(); saveSettings(); });
   const sync = ()=>{
+    document.getElementById('accBass').value = accSet.bass;
+    document.getElementById('accBassInst').value = accSet.bassInst;
+    document.getElementById('accBassVol').value = accSet.bassVol;
+    document.getElementById('accDrum').value = accSet.drum;
+    document.getElementById('accDrumVol').value = accSet.drumVol;
+    renderGrid(); renderDrumGrid(); updatePanel();
     document.getElementById('accKey').value = accSet.key;
     document.getElementById('accProg').value = accSet.prog;
     document.getElementById('accPat').value = accSet.pat;
@@ -1035,6 +1481,12 @@ function setupAccUi(){
   bind('accPat',  v=>{ accSet.pat = v; });
   bind('accTs',   v=>{ accSet.ts = v; ACC.stepIdx = 0; });
   bind('accInst', v=>{ accSet.inst = v; accTier.inst = v; });
+  bind('accBass', v=>{ accSet.bass = v; });
+  bind('accBassInst', v=>{ accSet.bassInst = v; bassTier.inst = v; });
+  bind('accBassVol', v=>{ accSet.bassVol = Number(v); bassTier.volume = accSet.bassVol/100; if(bassTier.bus) bassTier.bus.out.gain.value = 0.55 * INSTRUMENTS[bassTier.inst].level * bassTier.volume; }, 'input');
+  bind('accDrum', v=>{ accSet.drum = v; });
+  bind('accDrumVol', v=>{ accSet.drumVol = Number(v); drumTier.volume = accSet.drumVol/100; if(drumTier.bus) drumTier.bus.out.gain.value = 0.55 * INSTRUMENTS.drums.level * drumTier.volume; }, 'input');
+  bind('gridLen', v=>{ toCustom(); accSet.grid.len = Number(v); });
   bind('accBpm',  v=>{ accSet.bpm = Number(v); }, 'input');
   bind('accVol',  v=>{ accSet.vol = Number(v); accTier.volume = accSet.vol/100; if(accTier.bus) accTier.bus.out.gain.value = 0.55 * INSTRUMENTS[accTier.inst].level * accTier.volume; }, 'input');
   sync();
@@ -1098,10 +1550,159 @@ window.addEventListener('keydown', (e)=>{ if(e.code === 'Escape') closePicker();
 // ---- アプリ化(PWA) ----
 // iOS 17以降: マナーモードでも再生音が出るようにする(非対応の端末では何も起きない)
 try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
-// オフラインでも動くよう、Service Workerを登録する(http/https のときだけ。ファイルを直接開いた時は登録しない)
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(e=> console.warn('Service Worker登録に失敗:', e)); });
-}
+// ---- 更新(ニャーベル方式) と インストール(ニャープレイ方式) ----
+// 更新: 起動時に1回だけ、公開先の nyasyn-version.json(キャッシュしない)とこのページのビルド番号を照合する。
+//       新しければバナーを出し、「更新する」を押したときだけ反映する(勝手に再読み込みしない・くり返し確認しない)。
+(function(){
+  const $ = id => document.getElementById(id);
+  const build = document.querySelector('meta[name="nyasyn-build"]').content;
+  const BUILD_RE = /^\d{8}\.\d{2}$/;
+  $('buildText').textContent = build;
+  let toastTimer = null;
+  function toast(t){ const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ e.hidden = true; }, 4000); }
+  const status = t => { $('updateStatus').textContent = t; };
+  const canUpdate = ()=> ('serviceWorker' in navigator) && window.isSecureContext && location.protocol !== 'file:';
+
+  // ---- インストール ----
+  let installPrompt = null;
+  const standalone = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function syncInstall(){ const on = standalone(); $('installBtn').disabled = on; $('installBtn').textContent = on ? 'インストール済み' : 'インストール'; }
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installPrompt = e; syncInstall(); });
+  window.addEventListener('appinstalled', ()=>{ installPrompt = null; syncInstall(); toast('ホーム画面から起動できるようになりました'); });
+  function guide(text){ $('installGuideText').textContent = text; $('installGuide').classList.add('open'); }
+  $('installBtn').addEventListener('click', async ()=>{
+    if(standalone()) return;
+    if(installPrompt){
+      const pr = installPrompt; installPrompt = null;
+      try{ await pr.prompt(); await pr.userChoice; }catch(e){ guide('ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください。'); }
+      return;
+    }
+    if(location.protocol === 'file:'){ guide('ホーム画面に追加するには、公開したページ(https://…)をブラウザで開いてください。このファイルのままでは追加できません。'); return; }
+    const ua = navigator.userAgent || '';
+    const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(ua);
+    guide(ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? 'iPhone・iPadでは、Safariで開いてください。共有ボタンから「ホーム画面に追加」を選ぶと、猫のアイコンで登録できます。' : '共有ボタンを開き、「ホーム画面に追加」を選んでください。猫のアイコンで登録できます。')
+      : android ? 'Chrome右上の「︙」から「アプリをインストール」または「ホーム画面に追加」を選んでください。端末により表示が異なります。'
+      : 'ChromeやEdgeのアドレスバーのインストールアイコン、またはメニューから「アプリをインストール」を選んでください。');
+  });
+  const closeGuide = ()=> $('installGuide').classList.remove('open');
+  $('installGuideClose').addEventListener('click', closeGuide);
+  $('installGuide').addEventListener('click', e=>{ if(e.target === $('installGuide')) closeGuide(); });
+  syncInstall();
+
+  // ---- 更新 ----
+  let reg = null, regPromise = null, waiting = null, pendingBuild = '', checking = false, requested = false, announce = false, seq = 0, actTimer = null;
+  const watched = new WeakSet();
+  function showBanner(){ $('updateBanner').hidden = false; $('checkUpdateBtn').textContent = '更新する'; $('updateBannerText').textContent = '新しいバージョンがあります'; }
+  function offer(w){
+    if(!w || w.state === 'redundant') return;
+    waiting = w;
+    if(!announce && !pendingBuild) return;
+    showBanner(); status(pendingBuild ? 'ビルド ' + pendingBuild + ' があります。「更新する」で反映できます。' : 'オフライン用のデータを更新できます。「更新する」で反映できます。');
+  }
+  function watch(r){
+    if(watched.has(r)) return; watched.add(r);
+    if(r.waiting) offer(r.waiting);
+    const w = worker=>{ if(!worker) return; const report = ()=>{ if(worker.state === 'installed' && navigator.serviceWorker.controller) offer(r.waiting || worker); }; worker.addEventListener('statechange', report); report(); };
+    w(r.installing); r.addEventListener('updatefound', ()=> w(r.installing));
+  }
+  async function workerURL(){
+    try{ const r = await navigator.serviceWorker.getRegistration('./'); return r && r.active && r.active.scriptURL ? r.active.scriptURL : './sw.js'; }catch(e){ return './sw.js'; }
+  }
+  function ensureReg(){
+    if(reg) return Promise.resolve(reg);
+    if(regPromise) return regPromise;
+    regPromise = workerURL().then(u=> navigator.serviceWorker.register(u, { scope:'./', updateViaCache:'none' })).then(r=>{ reg = r; watch(r); return r; }).catch(e=>{ regPromise = null; throw e; });
+    return regPromise;
+  }
+  function reopen(){
+    clearTimeout(actTimer);
+    const u = new URL(location.href); u.searchParams.set('_nyasyn_update', String(Date.now())); u.searchParams.set('_nyasyn_build', pendingBuild || build);
+    location.replace(u.href);
+  }
+  async function applyUpdate(){
+    if((!waiting && !pendingBuild) || requested) return;
+    if(waiting && waiting.state === 'redundant'){ waiting = null; $('updateBanner').hidden = true; $('checkUpdateBtn').textContent = '更新を確認'; status('もう一度、更新を確認してください。'); return; }
+    if(ACC.playing) stopAcc();
+    releaseAll();
+    requested = true; $('updateBtn').disabled = true; $('checkUpdateBtn').disabled = true; status('更新しています…');
+    try{
+      if(waiting && waiting.state !== 'activated'){
+        waiting.postMessage({ type:'SKIP_WAITING' });
+        actTimer = setTimeout(()=>{ requested = false; $('updateBtn').disabled = false; $('checkUpdateBtn').disabled = false; status('更新の反映に時間がかかっています。もう一度お試しください。'); }, 12000);
+      }else reopen();
+    }catch(e){ requested = false; $('updateBtn').disabled = false; $('checkUpdateBtn').disabled = false; status('更新できませんでした。もう一度お試しください。'); }
+  }
+  $('updateBtn').addEventListener('click', applyUpdate);
+  function waitInstalled(w){
+    return new Promise((resolve, reject)=>{
+      const changed = ()=>{ if(w.state === 'installed' || w.state === 'activated'){ clean(); resolve(); } else if(w.state === 'redundant'){ clean(); reject(Error('install')); } };
+      const timer = setTimeout(()=>{ clean(); resolve(); }, 12000);
+      const clean = ()=>{ clearTimeout(timer); w.removeEventListener('statechange', changed); };
+      w.addEventListener('statechange', changed); changed();
+    });
+  }
+  async function check({ automatic = false } = {}){
+    const say = t=>{ if(!automatic) status(t); };
+    if(!automatic) announce = true;
+    if(checking || requested) return;
+    if(!canUpdate()){ say(location.protocol === 'file:' ? 'このファイルは更新の確認に対応していません。公開したページを開いてください。' : 'この環境では更新を確認できません。公開サイトを対応ブラウザで開いてください。'); return; }
+    if(navigator.onLine === false){ say('オフラインです。接続してから、もう一度お試しください。'); return; }
+    checking = true; $('checkUpdateBtn').disabled = true; $('checkUpdateBtn').textContent = '確認中…'; say('新しいバージョンを確認しています…');
+    let timeout; const my = ++seq; const cur = ()=> checking && my === seq;
+    try{
+      await Promise.race([(async()=>{
+        // このファイルは、オフライン用のキャッシュの外(常にネットワークから取る)
+        const vu = new URL('./nyasyn-version.json', location.href); vu.searchParams.set('_', String(Date.now()));
+        const res = await fetch(vu.href, { cache:'no-store', credentials:'same-origin' });
+        if(!res.ok) throw Error('version');
+        const remote = await res.json();
+        if(!remote || typeof remote.build !== 'string' || !BUILD_RE.test(remote.build)) throw Error('version');
+        if(!cur()) return;
+        if(remote.build < build){ say('公開先の更新準備中です。少し待って、もう一度確認してください。'); return; }
+        if(remote.build > build) announce = true;
+        const r = await ensureReg(); await r.update(); if(!cur()) return;
+        if(r.installing) await waitInstalled(r.installing); if(!cur()) return;
+        if(remote.build !== build){
+          if(!r.waiting && !r.installing){
+            // ブラウザが古いsw.jsを使い回していても、URLを変えて必ず取り直す
+            const wu = new URL('./sw.js', location.href); wu.searchParams.set('build', remote.build);
+            const rf = await navigator.serviceWorker.register(wu.href, { scope:'./', updateViaCache:'none' });
+            if(!cur()) return; reg = rf; watch(rf);
+            if(rf.installing) await waitInstalled(rf.installing); if(!cur()) return;
+            if(rf.waiting) offer(rf.waiting);
+            if(rf.installing){ say('更新の準備中です。少し待って、もう一度確認してください。'); return; }
+          }
+          if(r.waiting) offer(r.waiting);
+          pendingBuild = remote.build; showBanner(); status('ビルド ' + remote.build + ' があります。「更新する」で反映できます。');
+          return;
+        }
+        if(r.waiting) offer(r.waiting);
+        if(waiting) return;
+        if(r.installing){ say('更新の準備中です。少し待って、もう一度確認してください。'); return; }
+        say('公開先と照合しました。ビルド ' + build + ' は最新です。');
+      })(), new Promise((_, rej)=>{ timeout = setTimeout(()=> rej(Error('timeout')), 15000); })]);
+    }catch(e){
+      if(!waiting) say(e.message === 'timeout' ? '確認に時間がかかっています。接続を確認して、もう一度お試しください。' : '更新を確認できませんでした。接続を確認して、もう一度お試しください。');
+    }finally{
+      clearTimeout(timeout); checking = false; $('checkUpdateBtn').disabled = requested;
+      $('checkUpdateBtn').textContent = (announce && waiting) || pendingBuild ? '更新する' : '更新を確認';
+    }
+  }
+  $('checkUpdateBtn').addEventListener('click', ()=>{ if(checking || requested) return; if((announce && waiting) || pendingBuild) return applyUpdate(); return check(); });
+  if(canUpdate()){
+    navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(requested) reopen(); });
+    ensureReg().catch(e=> console.warn('Service Worker登録に失敗:', e));
+    check({ automatic:true }); // 起動時に1回だけ(くり返し確認・自動の再読み込みはしない)
+  }
+  // 更新したあと: 狙いのビルドになったかを知らせる(ループしない)
+  { const u = new URL(location.href), exp = u.searchParams.get('_nyasyn_build');
+    if(exp){
+      u.searchParams.delete('_nyasyn_build'); u.searchParams.delete('_nyasyn_update'); history.replaceState(null, '', u.href);
+      if(BUILD_RE.test(exp) && build >= exp) toast('ビルド ' + build + ' に更新しました');
+      else{ status('更新がまだ反映されていません。接続と公開先を確認し、もう一度お試しください。'); $('infoModal').classList.add('open'); }
+    } }
+})();
 
 // ---- 起動 ----
 (function init(){
@@ -1111,17 +1712,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   loadSettings();
   tiers.forEach(buildTier);
   setupAccUi();
+  setupRoleUi();
   refreshRel();
   // タッチ端末ではキー表示(文字)を隠す
   if(window.matchMedia && matchMedia('(hover: none)').matches){
-    document.querySelectorAll('.kb').forEach(k=>k.classList.add('kb-label-hide'));
+    document.querySelectorAll('.kb,.drumset').forEach(k=>k.classList.add('kb-label-hide'));
     const h = document.getElementById('hint');
-    h.innerHTML = '鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>押したまま指を動かすと、グリッサンドになります。段ごとに音色と音域を変えられます。<br>ドラム・打楽器は、鍵の名前の音が鳴ります。<br>▶で自動伴奏が始まり、⚙で設定できます。金色の鍵が、いまのコードの音です。';
+    h.innerHTML = '鍵盤を押している間は音が鳴り続け(ピアノ・ギターはゆっくり減衰)、離すと余韻が残って消えます。<br>押したまま指を動かすと、グリッサンドになります。段ごとに音色と音域を変えられます。<br>ドラムを選ぶと、その段がドラムセットのパッドになります。<br>▶で自動伴奏が始まり、⚙で役割や設定を変えられます。';
   }
 })();
 
 // テスト用(通常の操作には影響しない)
-window.__nyasynth = { planBar, progChordNames, PROGS, PATTERNS, TIME_SIGS, ACC, accSet, accTier, startAcc, stopAcc, accTick, INSTRUMENTS, INST_KEYS, KITS, PIECES, tiers, noteOn, noteOff, getCtx, REL_SETTINGS, pluckBuffer, LAYOUTS, baseMidi, CODE_MAP };
+window.__nyasynth = { GUITAR_TONES, setGuitarTone(k){ guitarTone = k; }, DRUM_PADS, hitPad, applyRole, get role(){ return role; }, drumRandom, dgridValid, drumGridFromPattern, hitPiece, planBass, planDrums, gridRandom, gridFromPattern, gridValid, bassTier, drumTier, BASS_PATS, DRUM_PATS, planBar, progChordNames, PROGS, PATTERNS, TIME_SIGS, ACC, accSet, accTier, startAcc, stopAcc, accTick, INSTRUMENTS, INST_KEYS, KITS, PIECES, tiers, noteOn, noteOff, getCtx, REL_SETTINGS, pluckBuffer, LAYOUTS, baseMidi, CODE_MAP };
 </script>
 </body>
 </html>

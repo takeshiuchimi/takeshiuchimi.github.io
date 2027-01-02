@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "NyaSyn(ニャーシンセ)",
-  "short_name": "NyaSyn",
+  "name": "NyaSyns(ニャーシンセ)",
+  "short_name": "NyaSyns",
   "description": "2段鍵盤で、ピアノ・ギター・フルート・オルガンを弾けるシンセ",
   "lang": "ja",
   "start_url": "./",
